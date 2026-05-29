@@ -1,0 +1,80 @@
+========================================
+ GIANA · Asistente de Viajes | Geoparque Manantiales Serranos
+ Instrucciones de uso del proyecto
+========================================
+
+Estos son los pasos para poner en marcha GIANA desde cero.
+
+----------------------------------------
+1) Crear el entorno virtual
+----------------------------------------
+   py -m venv venv
+
+----------------------------------------
+2) Activar el entorno virtual
+----------------------------------------
+   Windows (PowerShell):
+      venv\Scripts\activate
+
+   Windows (CMD):
+      venv\Scripts\activate.bat
+
+   Linux / macOS:
+      source venv/bin/activate
+
+----------------------------------------
+3) Instalar las dependencias
+----------------------------------------
+   pip install -r requirements.txt
+
+----------------------------------------
+4) Configurar el archivo .env
+----------------------------------------
+   Copia .env.example a .env:
+      copy .env.example .env
+
+   Completa al menos:
+
+      OLLAMA_API_KEY=tu_api_key
+      OLLAMA_BASE_URL=https://ollama.com/api
+      OLLAMA_MODEL=deepseek-v4-flash:cloud
+      QDRANT_URL=http://localhost:6333
+      QDRANT_API_KEY=
+      QDRANT_COLLECTION_NAME=giana_documents
+      EMBEDDING_MODEL_NAME=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+----------------------------------------
+5) Cargar tus documentos
+----------------------------------------
+   Coloca archivos .txt, .md o .pdf dentro de:
+      data/documents/
+
+----------------------------------------
+6) Ejecutar la ingesta (indexar en Qdrant)
+----------------------------------------
+   Opcion A · Panel visual (recomendado):
+      streamlit run start_ingest.py
+      -> Sube archivos .txt / .md / .pdf, ajusta el troceado,
+         indexa con un clic y prueba la busqueda.
+
+   Opcion B · Por consola:
+      python -m ingestion.ingest_to_qdrant
+
+----------------------------------------
+7) Correr la aplicación (Streamlit)
+----------------------------------------
+   streamlit run app.py
+
+
+========================================
+ Otros comandos útiles
+========================================
+
+   Obtener el requirements.txt:
+      pip freeze > requirements.txt
+
+   Instalar el requirements.txt:
+      pip install -r requirements.txt
+
+   Desactivar el entorno virtual:
+      deactivate

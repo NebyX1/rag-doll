@@ -1,0 +1,3 @@
+# Coloca aquí tus documentos .txt o .md para que GIANA los indexe.
+#
+# Luego ejecuta:  python -m ingestion.ingest_to_qdrant

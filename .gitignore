@@ -1,0 +1,32 @@
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Archivos de configuración de IDEs
+.vscode/
+.idea/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración sensibles
+.env
+.streamlit/secrets.toml
+
+# Documentos de conocimiento (contenido privado del geoparque).
+# Excluimos los archivos pero mantenemos la carpeta con su .gitkeep.
+data/documents/*
+!data/documents/.gitkeep
+
+# Índice FAISS antiguo (GIANA migró a Qdrant)
+ximenez_vectors/

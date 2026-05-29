@@ -1,0 +1,10 @@
+streamlit
+python-dotenv
+qdrant-client
+fastembed
+langgraph
+requests
+pydantic
+typing-extensions
+pypdf
+reportlab
