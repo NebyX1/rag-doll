@@ -57,22 +57,58 @@ class Settings:
     """
 
     def __init__(self) -> None:
-        # ---- Ollama Cloud -------------------------------------------------
-        self.OLLAMA_API_KEY: str | None = _get("OLLAMA_API_KEY")
-        self.OLLAMA_BASE_URL: str = _get(
-            "OLLAMA_BASE_URL", default="https://ollama.com/api"
+        # ---- Proveedor de IA: Featherless ---------------------------------
+        # El proveedor y los modelos viven en el entorno para que puedan
+        # cambiarse sin modificar el pipeline RAG.
+        self.featherless_api_key: str | None = _get("FEATHERLESS_API_KEY")
+        self.featherless_base_url: str | None = _get("FEATHERLESS_BASE_URL")
+        self.featherless_model_base: str | None = _get("FEATHERLESS_MODEL_BASE")
+        self.featherless_model_tools: str | None = _get("FEATHERLESS_MODEL_TOOLS")
+        self.featherless_model_fallback: str | None = _get("FEATHERLESS_MODEL_FALLBACK")
+        self.ai_temperature: float = float(_get("AI_TEMPERATURE", default="0.2"))
+        self.ai_max_tokens: int = int(_get("AI_MAX_TOKENS", default="2048"))
+        self.ai_top_p: float = float(_get("AI_TOP_P", default="0.9"))
+        self.giana_app_name: str = _get("GIANA_APP_NAME", default="GIANA") or "GIANA"
+        self.giana_app_url: str | None = _get("GIANA_APP_URL")
+
+        # ---- Backend de IA (selector de arquitectura) ---------------------
+        self.ai_backend_default: str = (_get("AI_BACKEND_DEFAULT", default="hybrid") or "hybrid").lower()
+
+        # ---- Featherless STT (Speech-to-Text) ------------------------------
+        self.featherless_model_stt: str | None = _get("FEATHERLESS_MODEL_STT")
+        self.featherless_stt_language: str = _get("FEATHERLESS_STT_LANGUAGE", default="es") or "es"
+        self.featherless_stt_max_seconds: int = int(_get("FEATHERLESS_STT_MAX_SECONDS", default="10"))
+        self.featherless_stt_timeout_seconds: int = int(_get("FEATHERLESS_STT_TIMEOUT_SECONDS", default="60"))
+
+        # ---- Featherless Embeddings ---------------------------------------
+        self.featherless_model_embedding: str | None = _get("FEATHERLESS_MODEL_EMBEDDING")
+        self.featherless_embedding_dimensions: int = int(_get("FEATHERLESS_EMBEDDING_DIMENSIONS", default="384"))
+        self.featherless_embedding_timeout_seconds: int = int(_get("FEATHERLESS_EMBEDDING_TIMEOUT_SECONDS", default="30"))
+
+        # ---- Text to Speech ------------------------------------------------
+        self.tts_enabled: bool = _get("TTS_ENABLED", default="true").lower() in (
+            "1",
+            "true",
+            "yes",
+            "si",
+            "sí",
         )
-        self.OLLAMA_MODEL: str = _get("OLLAMA_MODEL", default="gemma3:cloud")
-        # Ventana de contexto del modelo (en tokens). 8192 ≈ 8 mil tokens:
-        # permite a GIANA "leer" más fragmentos recuperados a la vez.
-        self.OLLAMA_NUM_CTX: int = int(
-            _get("OLLAMA_NUM_CTX", "NUM_CTX", default="8192")
+        self.featherless_model_tts: str | None = _get("FEATHERLESS_MODEL_TTS")
+        self.featherless_tts_voice: str = _get("FEATHERLESS_TTS_VOICE", default="af_heart") or "af_heart"
+        self.featherless_model_tts_fallback: str | None = _get("FEATHERLESS_MODEL_TTS_FALLBACK")
+        self.tts_language: str = _get("TTS_LANGUAGE", default="Spanish") or "Spanish"
+        self.tts_default_response_mode: str = (
+            _get("TTS_DEFAULT_RESPONSE_MODE", default="text") or "text"
+        ).lower()
+        self.tts_output_format: str = _get("TTS_OUTPUT_FORMAT", default="mp3") or "mp3"
+        self.tts_timeout_seconds: int = int(_get("TTS_TIMEOUT_SECONDS", default="120"))
+        self.tts_reference_audio_path: Path = PROJECT_ROOT / (
+            _get("TTS_REFERENCE_AUDIO_PATH", default="data/voices/giana_reference.wav")
+            or "data/voices/giana_reference.wav"
         )
-        # Razonamiento interno ("thinking") de modelos como deepseek. Lo
-        # desactivamos por defecto para responder MUCHO más rápido. Si querés
-        # respuestas más "pensadas" (y lentas), poné OLLAMA_THINK=true en el .env.
-        self.OLLAMA_THINK: bool = (
-            _get("OLLAMA_THINK", default="false").lower() in ("1", "true", "yes", "si", "sí")
+        self.tts_reference_text_path: Path = PROJECT_ROOT / (
+            _get("TTS_REFERENCE_TEXT_PATH", default="data/voices/giana_reference.txt")
+            or "data/voices/giana_reference.txt"
         )
 
         # ---- Qdrant -------------------------------------------------------
@@ -84,6 +120,11 @@ class Settings:
             "QDRANT_COLLECTION",
             default="giana_documents",
         )
+        # Colección separada para embeddings de Featherless (NO mezclar con FastEmbed).
+        self.QDRANT_COLLECTION_FEATHERLESS: str = _get(
+            "QDRANT_COLLECTION_FEATHERLESS",
+            default="giana_documents_featherless",
+        ) or "giana_documents_featherless"
 
         # ---- Embeddings ---------------------------------------------------
         self.EMBEDDING_MODEL_NAME: str = _get(
@@ -111,10 +152,6 @@ class Settings:
             _get("MAX_CONTEXT_CHARS", default="24000")
         )
 
-        # ---- Generación ---------------------------------------------------
-        # Temperatura baja => respuestas más consistentes y deterministas.
-        self.LLM_TEMPERATURE: float = float(_get("LLM_TEMPERATURE", default="0.2"))
-
     def validate(self) -> list[str]:
         """
         Comprueba que existan las variables críticas.
@@ -125,14 +162,28 @@ class Settings:
         """
         warnings: list[str] = []
 
-        if not self.OLLAMA_API_KEY:
+        if not self.featherless_api_key:
             warnings.append(
-                "Falta OLLAMA_API_KEY en el .env. GIANA no podrá generar respuestas."
+                "Falta FEATHERLESS_API_KEY en el .env. GIANA no podrá generar respuestas."
             )
+        if not self.featherless_base_url:
+            warnings.append("Falta FEATHERLESS_BASE_URL en el .env.")
+        if not self.featherless_model_base:
+            warnings.append("Falta FEATHERLESS_MODEL_BASE en el .env.")
         if not self.QDRANT_URL:
             warnings.append("Falta QDRANT_URL en el .env. No se puede conectar a Qdrant.")
-        if not self.OLLAMA_MODEL:
-            warnings.append("Falta OLLAMA_MODEL en el .env.")
+        if self.ai_max_tokens < 1:
+            warnings.append("AI_MAX_TOKENS debe ser mayor que cero.")
+        if not 0 < self.ai_top_p <= 1:
+            warnings.append("AI_TOP_P debe estar entre 0 (excluido) y 1.")
+        if self.ai_backend_default not in {"hybrid", "featherless"}:
+            warnings.append("AI_BACKEND_DEFAULT debe ser 'hybrid' o 'featherless'.")
+        if self.tts_enabled and not self.featherless_model_tts:
+            warnings.append("Falta FEATHERLESS_MODEL_TTS en el .env.")
+        if self.tts_default_response_mode not in {"text", "voice"}:
+            warnings.append("TTS_DEFAULT_RESPONSE_MODE debe ser 'text' o 'voice'.")
+        if self.tts_timeout_seconds < 1:
+            warnings.append("TTS_TIMEOUT_SECONDS debe ser mayor que cero.")
 
         return warnings
 

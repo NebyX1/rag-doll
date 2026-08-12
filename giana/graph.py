@@ -13,7 +13,7 @@ por los que viaja el estado (ver state.py). El flujo es:
            - si hay respuesta fija -> END
            - si no                 -> retrieve_node
       -> retrieve_node       (busca contexto en Qdrant)
-      -> generate_node       (pide la respuesta a Ollama)
+       -> generate_node       (pide la respuesta al proveedor de IA)
       -> END
 
 Esta versión es un RAG DETERMINISTA y simple. En el futuro, aquí se podría
@@ -23,14 +23,23 @@ re-ranking, o decisiones de búsqueda múltiple. (Ver comentarios al final.)
 
 from __future__ import annotations
 
+import logging
+
 from langgraph.graph import END, START, StateGraph
 
+from giana.ai_client_config import AIClientError, generate_answer, generate_answer_stream
 from giana.formatting import build_user_prompt
 from giana.guardrails import answer_fixed_question, normalize_question
-from giana.ollama_client import OllamaError, generate_answer, generate_answer_stream
 from giana.prompts import FALLBACK_ANSWER, SYSTEM_PROMPT
 from giana.retriever import retrieve_context
 from giana.state import GianaState
+
+logger = logging.getLogger(__name__)
+
+RETRIEVAL_ERROR = "No se pudo consultar la base documental de GIANA (Qdrant)."
+RETRIEVAL_WARNING = (
+    "Ahora no puedo consultar mis fuentes verificadas, pero puedo orientarte de forma general."
+)
 
 
 # -------------------------------------------------------------------------
@@ -63,17 +72,18 @@ def retrieve_node(state: GianaState) -> GianaState:
     try:
         docs, context = retrieve_context(state.get("question", ""))
         return {"retrieved_docs": docs, "context": context}
-    except Exception as exc:  # noqa: BLE001 - queremos un mensaje claro al usuario
+    except Exception:  # noqa: BLE001 - el detalle queda en el log del servidor
+        logger.warning("No se pudo recuperar contexto desde Qdrant.", exc_info=True)
         return {
             "retrieved_docs": [],
             "context": "",
-            "error": f"Error al recuperar contexto: {exc}",
+            "error": RETRIEVAL_ERROR,
         }
 
 
 def generate_node(state: GianaState) -> GianaState:
     """
-    Genera la respuesta final con Ollama.
+    Genera la respuesta final con el proveedor de IA configurado.
 
     GIANA SIEMPRE conversa a través del modelo, haya o no contexto:
     - Con contexto: lo usa como fuente principal para responder con datos.
@@ -88,7 +98,7 @@ def generate_node(state: GianaState) -> GianaState:
     try:
         answer = generate_answer(SYSTEM_PROMPT, user_prompt)
         return {"answer": answer or FALLBACK_ANSWER}
-    except OllamaError as exc:
+    except AIClientError as exc:
         return {
             "answer": "Lo siento, ahora mismo no puedo generar una respuesta. "
             "Inténtalo de nuevo en unos minutos.",
@@ -190,7 +200,7 @@ def ask_giana(question: str) -> dict:
     }
 
 
-def stream_giana(question: str, holder: dict | None = None):
+def stream_giana(question: str, holder: dict | None = None, embedding_provider: str = "local"):
     """
     Versión en STREAMING de `ask_giana`: devuelve un GENERADOR que va
     entregando el texto de la respuesta a medida que se produce.
@@ -203,6 +213,10 @@ def stream_giana(question: str, holder: dict | None = None):
           holder["retrieved_docs"] -> documentos usados como fuente
           holder["context"]        -> contexto concatenado
           holder["error"]          -> mensaje de error (si lo hubo)
+
+    - `embedding_provider` (opcional): "local" (FastEmbed) o "featherless"
+      (Qwen3-Embedding). Selecciona el proveedor de embeddings y la colección
+      Qdrant correspondiente.
 
     Lógica:
     1) Normaliza y comprueba respuestas fijas (identidad) -> se devuelven enteras.
@@ -225,11 +239,13 @@ def stream_giana(question: str, holder: dict | None = None):
 
     # 2) Recuperación de contexto (no streaming; es rápido).
     try:
-        docs, context = retrieve_context(pregunta)
+        docs, context = retrieve_context(pregunta, embedding_provider=embedding_provider)
         holder["retrieved_docs"] = docs
         holder["context"] = context
-    except Exception as exc:  # noqa: BLE001 - blindaje para la UI
-        holder["error"] = f"Error al recuperar contexto: {exc}"
+    except Exception:  # noqa: BLE001 - el detalle queda en el log del servidor
+        logger.warning("No se pudo recuperar contexto desde Qdrant.", exc_info=True)
+        holder["retrieval_warning"] = RETRIEVAL_WARNING
+        holder["error"] = RETRIEVAL_ERROR
         docs, context = [], ""
 
     user_prompt = build_user_prompt(pregunta, context)
@@ -242,7 +258,7 @@ def stream_giana(question: str, holder: dict | None = None):
             yield chunk
         if not algo_emitido:
             yield FALLBACK_ANSWER
-    except OllamaError as exc:
+    except AIClientError as exc:
         holder["error"] = str(exc)
         yield (
             "Uy, ahora mismo no puedo generar la respuesta. "

@@ -63,11 +63,13 @@ def ingest_documents(
     chunk_size: int = 900,
     overlap: int = 150,
     progress: ProgressCallback | None = None,
+    embedding_provider: str = "local",
 ) -> dict:
     """
     Ejecuta la ingesta completa sobre una lista de documentos ya cargados.
 
     `progress` es una función opcional para reportar avance a una UI.
+    `embedding_provider` puede ser "local" (FastEmbed) o "featherless" (Qwen3-Embedding).
     Devuelve un diccionario con estadísticas:
         {"documents": int, "chunks": int, "points": int, "collection": str}
     """
@@ -79,33 +81,45 @@ def ingest_documents(
     report("Dividiendo documentos en chunks...", 0.1)
     chunks = build_chunks(documents, chunk_size=chunk_size, overlap=overlap)
 
+    if embedding_provider == "featherless":
+        collection_name = settings.QDRANT_COLLECTION_FEATHERLESS
+        vector_size = settings.featherless_embedding_dimensions
+    else:
+        collection_name = settings.QDRANT_COLLECTION_NAME
+        vector_size = settings.VECTOR_SIZE
+
     if not chunks:
         report("No se generaron chunks.", 1.0)
         return {
             "documents": len(documents),
             "chunks": 0,
             "points": 0,
-            "collection": settings.QDRANT_COLLECTION_NAME,
+            "collection": collection_name,
         }
 
-    report(f"Generando embeddings de {len(chunks)} chunks...", 0.35)
+    report(f"Generando embeddings de {len(chunks)} chunks ({embedding_provider})...", 0.35)
     textos = [c["text"] for c in chunks]
-    vectores = embed_texts(textos)
+    if embedding_provider == "featherless":
+        from giana.featherless_embeddings import embed_texts_featherless
+
+        vectores = embed_texts_featherless(textos)
+    else:
+        vectores = embed_texts(textos)
     for chunk, vector in zip(chunks, vectores):
         chunk["vector"] = vector
 
     report("Asegurando la colección en Qdrant...", 0.7)
-    ensure_collection_exists()
+    ensure_collection_exists(collection_name=collection_name, vector_size=vector_size)
 
     report("Subiendo puntos a Qdrant...", 0.85)
-    subidos = upsert_documents(chunks)
+    subidos = upsert_documents(chunks, collection_name=collection_name)
 
     report("Ingesta completada.", 1.0)
     return {
         "documents": len(documents),
         "chunks": len(chunks),
         "points": subidos,
-        "collection": settings.QDRANT_COLLECTION_NAME,
+        "collection": collection_name,
     }
 
 

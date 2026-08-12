@@ -8,7 +8,7 @@ Reglas deterministas que se aplican ANTES de entrar al RAG.
 "¿quién eres?"). No tiene sentido gastar una llamada al modelo ni buscar en
 Qdrant: respondemos directo.
 
-Este módulo NO llama a Qdrant ni a Ollama. Solo compara texto.
+Este módulo NO llama a Qdrant ni al proveedor de IA. Solo compara texto.
 """
 
 from __future__ import annotations

@@ -35,9 +35,16 @@ Estos son los pasos para poner en marcha GIANA desde cero.
 
    Completa al menos:
 
-      OLLAMA_API_KEY=tu_api_key
-      OLLAMA_BASE_URL=https://ollama.com/api
-      OLLAMA_MODEL=deepseek-v4-flash:cloud
+       FEATHERLESS_API_KEY=tu_api_key
+       FEATHERLESS_BASE_URL=https://api.featherless.ai/v1
+       FEATHERLESS_MODEL_BASE=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+       FEATHERLESS_MODEL_TOOLS=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
+       FEATHERLESS_MODEL_FALLBACK=
+       AI_TEMPERATURE=0.2
+       AI_MAX_TOKENS=2048
+       AI_TOP_P=0.9
+       GIANA_APP_NAME=GIANA
+       GIANA_APP_URL=
       QDRANT_URL=http://localhost:6333
       QDRANT_API_KEY=
       QDRANT_COLLECTION_NAME=giana_documents

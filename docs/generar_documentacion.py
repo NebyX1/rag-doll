@@ -301,7 +301,7 @@ def add_cover(d: Doc):
     d.flow.append(
         Paragraph(
             f"Version del documento: {date.today().strftime('%d/%m/%Y')}<br/>"
-            "Tecnologias: Python - Streamlit - Qdrant - LangGraph - FastEmbed - Ollama Cloud",
+            "Tecnologias: Python - Streamlit - Qdrant - LangGraph - FastEmbed - Featherless AI",
             d.s["cover_small"],
         )
     )
@@ -327,7 +327,7 @@ def add_toc(d: Doc):
         "     5.6 guardrails.py - respuestas rapidas",
         "     5.7 formatting.py - ordenar la informacion",
         "     5.8 retriever.py - el buscador",
-        "     5.9 ollama_client.py - el telefono al modelo",
+        "     5.9 ai_client_config.py - el telefono al proveedor de IA",
         "     5.10 state.py - la mochila de datos",
         "     5.11 graph.py - el director de orquesta",
         "     5.12 __init__.py - la puerta de entrada",
@@ -438,7 +438,7 @@ def add_map(d: Doc):
         "|   |-- guardrails.py      -> Respuestas fijas rapidas\n"
         "|   |-- formatting.py      -> Ordena la informacion para el modelo\n"
         "|   |-- retriever.py       -> Busca los textos relevantes\n"
-        "|   |-- ollama_client.py   -> Llama al modelo de IA en la nube\n"
+        "|   |-- ai_client_config.py-> Llama al proveedor de IA en la nube\n"
         "|   |-- state.py           -> La 'mochila' de datos del flujo\n"
         "|   |-- graph.py           -> Coordina todos los pasos (LangGraph)\n"
         "|   '-- __init__.py        -> La puerta de entrada del paquete\n"
@@ -480,7 +480,7 @@ def add_journey(d: Doc):
             "<b>Buscar contexto:</b> si no era fija, convierte la pregunta en numeros y "
             "busca en Qdrant los fragmentos mas parecidos.",
             "<b>Generar:</b> arma un mensaje con esos fragmentos y se lo manda al modelo "
-            "de IA (Ollama), que escribe la respuesta final.",
+            "de IA (Featherless), que escribe la respuesta final.",
             "<b>Mostrar:</b> la respuesta aparece en la pantalla escribiendose de a poco "
             "(streaming), y debajo se ven las fuentes usadas.",
         ]
@@ -500,7 +500,7 @@ def add_journey(d: Doc):
         "  [retrieve] --> busca textos en Qdrant\n"
         "      |\n"
         "      v\n"
-        "  [generate] --> Ollama escribe la respuesta\n"
+        "  [generate] --> Featherless escribe la respuesta\n"
         "      |\n"
         "      v\n"
         "   Respuesta en pantalla (palabra por palabra)\n"
@@ -523,7 +523,7 @@ def add_brain(d: Doc):
     d.h2("5.1 config.py - la libreta de ajustes")
     d.p(
         "Este archivo junta TODOS los ajustes del proyecto en un solo lugar: la clave "
-        "de Ollama, la direccion de Qdrant, que modelo usar, cuantos textos buscar, "
+        "de Featherless, la direccion de Qdrant, que modelo usar, cuantos textos buscar, "
         "el tamano del contexto, etc. Los lee desde el archivo .env."
     )
     d.h3("Por que existe")
@@ -537,12 +537,12 @@ def add_brain(d: Doc):
     d.h3("Ajustes mas importantes que define")
     d.bullets(
         [
-            "<b>OLLAMA_NUM_CTX (8192):</b> el tamano de la 'memoria' del modelo, unos 8 mil tokens.",
-            "<b>OLLAMA_THINK (false):</b> apaga el razonamiento interno del modelo para responder mas rapido.",
+            "<b>FEATHERLESS_MODEL_BASE:</b> el modelo que responde a las personas.",
+            "<b>AI_MAX_TOKENS (2048):</b> el maximo de tokens que puede generar una respuesta.",
             "<b>TOP_K (8):</b> cuantos fragmentos de texto recuperar por pregunta.",
             "<b>SCORE_THRESHOLD (0.30):</b> que tan parecido tiene que ser un texto para usarlo.",
             "<b>MAX_CONTEXT_CHARS (24000):</b> tope de texto que se le manda al modelo.",
-            "<b>LLM_TEMPERATURE (0.2):</b> que tan 'creativo' es el modelo (bajo = mas seguro y estable).",
+            "<b>AI_TEMPERATURE (0.2):</b> que tan 'creativo' es el modelo (bajo = mas seguro y estable).",
         ]
     )
     d.box(
@@ -559,9 +559,9 @@ def add_brain(d: Doc):
         "comparte, porque tiene secretos."
     )
     d.code(
-        "OLLAMA_API_KEY=tu-clave-secreta\n"
-        "OLLAMA_BASE_URL=https://ollama.com\n"
-        "OLLAMA_MODEL=deepseek-v4-flash:cloud\n"
+        "FEATHERLESS_API_KEY=tu-clave-secreta\n"
+        "FEATHERLESS_BASE_URL=https://api.featherless.ai/v1\n"
+        "FEATHERLESS_MODEL_BASE=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16\n"
         "QDRANT_URL=http://localhost:6333\n"
         "QDRANT_COLLECTION=rag_doll_collection\n"
         "EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -689,11 +689,11 @@ def add_brain(d: Doc):
         "nada que ver.",
     )
 
-    # 5.9 ollama_client.py
-    d.h2("5.9 ollama_client.py - el telefono al modelo")
+    # 5.9 ai_client_config.py
+    d.h2("5.9 ai_client_config.py - el telefono al proveedor de IA")
     d.p(
         "El modelo de inteligencia artificial que escribe las respuestas vive en la "
-        "nube (Ollama Cloud). Este archivo es el 'telefono' para hablar con el: le "
+        "nube (Featherless AI). Este archivo es el 'telefono' para hablar con el: le "
         "manda la personalidad + la informacion + la pregunta, y recibe la respuesta."
     )
     d.h3("Dos formas de hablar")
@@ -705,9 +705,8 @@ def add_brain(d: Doc):
         ]
     )
     d.p(
-        "Tambien define dos cosas clave para la velocidad y la calidad: <b>num_ctx</b> "
-        "(8 mil tokens de contexto) y <b>think=false</b> (apaga el razonamiento interno "
-        "para responder mas rapido)."
+        "Tambien prepara el modelo configurable, los parametros de generacion y las "
+        "cabeceras seguras para hablar con el proveedor."
     )
     d.box(
         "Imaginalo asi (para ninos)",
@@ -900,7 +899,7 @@ def add_usage(d: Doc):
 
     d.h2("Paso 2: configurar el .env")
     d.p(
-        "Crea (o edita) el archivo .env con tu clave de Ollama y la direccion de "
+        "Crea (o edita) el archivo .env con tu clave de Featherless y la direccion de "
         "Qdrant. Mira la tabla de configuracion de la seccion 9 para saber que poner."
     )
 
@@ -941,11 +940,16 @@ def add_config_table(d: Doc):
     d.kv_table(
         ["Variable", "Para que sirve"],
         [
-            ["OLLAMA_API_KEY", "Tu clave secreta para usar el modelo en la nube. Obligatoria."],
-            ["OLLAMA_BASE_URL", "Direccion del servicio de Ollama. Por defecto https://ollama.com/api."],
-            ["OLLAMA_MODEL", "Que modelo de IA usar (ej: deepseek-v4-flash:cloud)."],
-            ["OLLAMA_NUM_CTX", "Tamano de la memoria del modelo en tokens. Por defecto 8192 (8 mil)."],
-            ["OLLAMA_THINK", "Si el modelo 'piensa' antes de responder. false = mas rapido (por defecto)."],
+            ["FEATHERLESS_API_KEY", "Tu clave secreta para usar Featherless AI. Obligatoria."],
+            ["FEATHERLESS_BASE_URL", "Direccion del servicio. https://api.featherless.ai/v1."],
+            ["FEATHERLESS_MODEL_BASE", "Modelo que responde a las personas."],
+            ["FEATHERLESS_MODEL_TOOLS", "Modelo reservado para futuros nodos con herramientas."],
+            ["FEATHERLESS_MODEL_FALLBACK", "Modelo de respaldo opcional; vacio significa sin respaldo."],
+            ["AI_TEMPERATURE", "Creatividad del modelo. Bajo = mas estable. Por defecto 0.2."],
+            ["AI_MAX_TOKENS", "Maximo de tokens generados. Por defecto 2048."],
+            ["AI_TOP_P", "Diversidad de generacion. Por defecto 0.9."],
+            ["GIANA_APP_NAME", "Nombre enviado al proveedor para identificar la aplicacion."],
+            ["GIANA_APP_URL", "URL publica opcional enviada como HTTP-Referer."],
             ["QDRANT_URL", "Direccion de la base de datos vectorial. Por defecto http://localhost:6333."],
             ["QDRANT_API_KEY", "Clave de Qdrant (solo si usas Qdrant Cloud). Puede ir vacia en local."],
             ["QDRANT_COLLECTION", "Nombre de la coleccion donde se guardan los textos."],
@@ -954,7 +958,6 @@ def add_config_table(d: Doc):
             ["TOP_K", "Cuantos fragmentos recuperar por pregunta. Por defecto 8."],
             ["SCORE_THRESHOLD", "Similitud minima (0 a 1) para usar un fragmento. Por defecto 0.30."],
             ["MAX_CONTEXT_CHARS", "Maximo de caracteres de contexto al modelo. Por defecto 24000."],
-            ["LLM_TEMPERATURE", "Creatividad del modelo. Bajo = mas estable. Por defecto 0.2."],
         ],
     )
     d.page_break()
@@ -997,7 +1000,7 @@ def add_troubleshooting(d: Doc):
         [
             [
                 "GIANA dice que no puede generar respuestas",
-                "Revisa que OLLAMA_API_KEY este bien escrita en el .env.",
+                "Revisa que FEATHERLESS_API_KEY este bien escrita en el .env.",
             ],
             [
                 "No encuentra informacion / responde generico",
@@ -1013,7 +1016,7 @@ def add_troubleshooting(d: Doc):
             ],
             [
                 "Las respuestas tardan demasiado",
-                "Confirma que OLLAMA_THINK este en false para desactivar el razonamiento lento.",
+                "Revisa el modelo y los limites de tu plan de Featherless AI.",
             ],
             [
                 "Se ve 'Pensando...' y no avanza",

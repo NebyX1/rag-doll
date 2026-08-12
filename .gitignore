@@ -28,5 +28,9 @@ Thumbs.db
 data/documents/*
 !data/documents/.gitkeep
 
+# Recursos privados de referencia para la voz de GIANA.
+data/voices/*
+!data/voices/.gitkeep
+
 # Índice FAISS antiguo (GIANA migró a Qdrant)
 ximenez_vectors/

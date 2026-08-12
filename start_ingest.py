@@ -115,10 +115,21 @@ with st.sidebar:
         st.warning("El solapamiento debería ser menor que el tamaño del chunk.")
 
     st.divider()
-    st.header("🧠 Modelo")
-    st.caption(f"Embeddings: `{settings.EMBEDDING_MODEL_NAME}`")
-    st.caption(f"Dimensiones del vector: **{settings.VECTOR_SIZE}**")
-    st.caption(f"Colección: **{settings.QDRANT_COLLECTION_NAME}**")
+    st.header("🧠 Proveedor de embeddings")
+    embedding_provider = st.selectbox(
+        "Proveedor",
+        options=["local", "featherless"],
+        format_func={"local": "⚙️ FastEmbed local", "featherless": "☁️ Featherless (Qwen3-0.6B)"}.get,
+        index=0,
+    )
+    if embedding_provider == "featherless":
+        st.caption(f"Modelo: `{settings.featherless_model_embedding or 'no configurado'}`")
+        st.caption(f"Dimensiones: **{settings.featherless_embedding_dimensions}**")
+        st.caption(f"Colección: **{settings.QDRANT_COLLECTION_FEATHERLESS}**")
+    else:
+        st.caption(f"Embeddings: `{settings.EMBEDDING_MODEL_NAME}`")
+        st.caption(f"Dimensiones: **{settings.VECTOR_SIZE}**")
+        st.caption(f"Colección: **{settings.QDRANT_COLLECTION_NAME}**")
 
     # Avisos de configuración del .env (sin revelar claves).
     warnings = settings.validate()
@@ -162,7 +173,26 @@ def render_collection_status() -> dict:
 
 
 st.subheader("📊 Estado de la base de conocimiento")
+
+# Estado de la colección local (FastEmbed)
+st.markdown("**⚙️ FastEmbed local**")
 render_collection_status()
+
+# Estado de la colección Featherless (Qwen3-Embedding)
+st.markdown("**☁️ Featherless (Qwen3-Embedding)**")
+featherless_info = collection_info(
+    collection_name=settings.QDRANT_COLLECTION_FEATHERLESS,
+    vector_size=settings.featherless_embedding_dimensions,
+)
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.metric("Colección Featherless", featherless_info["name"])
+with c2:
+    st.metric("Puntos", featherless_info["points"])
+with c3:
+    st.metric("Dimensiones", featherless_info["vector_size"])
+if not featherless_info["exists"]:
+    st.caption("⚠️ La colección Featherless todavía no está indexada.")
 st.write("")
 
 
@@ -259,6 +289,7 @@ with tab_subir:
                         chunk_size=chunk_size,
                         overlap=overlap,
                         progress=on_progress,
+                        embedding_provider=embedding_provider,
                     )
                     barra.progress(1.0, text="¡Listo!")
                     st.success(
@@ -304,6 +335,7 @@ with tab_carpeta:
                     chunk_size=chunk_size,
                     overlap=overlap,
                     progress=on_progress,
+                    embedding_provider=embedding_provider,
                 )
                 barra.progress(1.0, text="¡Listo!")
                 st.success(

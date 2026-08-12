@@ -1,0 +1,2679 @@
+
+============================================================
+ GIANA / FEATHERLESS TTS DIAGNOSTIC
+============================================================
+Fecha: 2026-08-11 14:31:10 -0300
+Python: 3.14.3 (Windows-11-10.0.26200-SP0)
+Base URL: https://api.featherless.ai/v1
+TTS Model: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+API key configured: YES
+TTS model source: FEATHERLESS_MODEL_TTS
+
+============================================================
+ TEST 1 - MODEL METADATA
+============================================================
+Method: GET
+URL: https://api.featherless.ai/v1/models/Qwen/Qwen3-TTS-12Hz-1.7B-Base
+Status: 200
+Content-Type: application/json; charset=utf-8
+Content-Length: 824
+Elapsed: 1.986 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "is_gated": false,
+  "created": 1785442329,
+  "model_class": "tts-standard",
+  "owned_by": "Feather",
+  "concurrency_cost": 1,
+  "pricing": {
+    "prompt": "0.0000003",
+    "completion": "0.0000012",
+    "image": "0",
+    "request": "0",
+    "input": 0.3,
+    "output": 1.2
+  },
+  "features": {
+    "audio_output": true
+  },
+  "available_on_current_plan": true,
+  "niche": false,
+  "object": "model",
+  "status": "active",
+  "availability": {
+    "tier": "offline",
+    "is_hot_live": false,
+    "is_hot_recent": false,
+    "loading_stage": null,
+    "last_changed_at": "2026-08-11T17:25:49.521Z"
+  },
+  "huggingface_id": "697094e713cfabf70b302a63",
+  "hf_created_at": "2026-01-21T08:57:11.000Z",
+  "license": "apache-2.0",
+  "downloads": 2643138,
+  "favorites": 481,
+  "parameter_size": 0,
+  "is_moe": false,
+  "active_parameters": null,
+  "vision_supported": false,
+  "input_modalities": [
+    "text"
+  ],
+  "output_modalities": [
+    "audio"
+  ],
+  "tasks": [],
+  "tags": null
+}
+
+============================================================
+ MODEL SUMMARY
+============================================================
+MODEL EXISTS: YES
+MODEL AVAILABLE: YES
+AVAILABLE ON CURRENT PLAN: YES
+PIPELINE: UNKNOWN
+INPUT MODALITIES: ['text']
+OUTPUT MODALITIES: ['audio']
+AUDIO CAPABILITY: YES
+TTS CAPABILITY: YES
+
+============================================================
+ TEST 2A - GENERAL MODEL LIST
+============================================================
+Method: GET
+URL: https://api.featherless.ai/v1/models
+Status: 200
+Content-Type: application/json; charset=utf-8
+Content-Length: 35126
+Elapsed: 1.401 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "data": [
+    {
+      "id": "Qwen/Qwen3-0.6B",
+      "is_gated": false,
+      "created": 1751086102,
+      "model_class": "qwen3-0b6",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-8B",
+      "is_gated": false,
+      "created": 1747094404,
+      "model_class": "qwen3-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000000835",
+        "completion": "0.0000004275",
+        "image": "0",
+        "request": "0",
+        "input": 0.0835,
+        "output": 0.4275
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.5-9B",
+      "is_gated": false,
+      "created": 1772977880,
+      "model_class": "qwen3.5-9b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.00000015",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.15
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "is_gated": false,
+      "created": 1749749636,
+      "model_class": "qwen25-1b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "is_gated": false,
+      "created": 1739245038,
+      "model_class": "qwen25-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000017",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.17,
+        "output": 0.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "hexgrad/Kokoro-82M",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-4-26B-A4B-it",
+      "is_gated": false,
+      "created": 1775635032,
+      "model_class": "gemma4-26b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000013",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.13,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-4-31B-it",
+      "is_gated": false,
+      "created": 1775634950,
+      "model_class": "gemma4-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.2-1B-Instruct",
+      "is_gated": true,
+      "created": 1749756538,
+      "model_class": "llama32-1b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.000000027",
+        "completion": "0.000000201",
+        "image": "0",
+        "request": "0",
+        "input": 0.027,
+        "output": 0.201
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "is_gated": false,
+      "created": 1778184040,
+      "model_class": "qwen25vl-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-Embedding-0.6B",
+      "is_gated": false,
+      "created": 1777309681,
+      "model_class": "qwen3-embedding-0b6",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000001",
+        "completion": "0.00000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.01,
+        "output": 0.02
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "is_gated": false,
+      "created": 1767317513,
+      "model_class": "gpt-oss-20b",
+      "owned_by": "Feather",
+      "context_length": 131072,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000015",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.15
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-32B",
+      "is_gated": false,
+      "created": 1747094411,
+      "model_class": "qwen3-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.000000102",
+        "completion": "0.000000493",
+        "image": "0",
+        "request": "0",
+        "input": 0.102,
+        "output": 0.493
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-1.7B",
+      "is_gated": false,
+      "created": 1751086119,
+      "model_class": "qwen3-1b7",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Meta-Llama-3.1-8B-Instruct",
+      "is_gated": true,
+      "created": 1726585673,
+      "model_class": "llama31-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.000000035",
+        "completion": "0.000000065",
+        "image": "0",
+        "request": "0",
+        "input": 0.035,
+        "output": 0.065
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.1-8B-Instruct",
+      "is_gated": true,
+      "created": 1749719533,
+      "model_class": "llama31-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.00000026",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.26
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "is_gated": false,
+      "created": 1778184103,
+      "model_class": "qwen25vl-3b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.5-4B",
+      "is_gated": false,
+      "created": 1772977844,
+      "model_class": "qwen3.5-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.2
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.6-27B",
+      "is_gated": false,
+      "created": 1778616156,
+      "model_class": "qwen3-5vl-27b8",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000027",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 2.7
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "is_gated": false,
+      "created": 1750047517,
+      "model_class": "qwen25-0b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "is_gated": false,
+      "created": 1751086145,
+      "model_class": "qwen25-3b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.6-35B-A3B",
+      "is_gated": false,
+      "created": 1777408137,
+      "model_class": "qwen3-5-moevl-35b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.0000001612",
+        "completion": "0.000001",
+        "image": "0",
+        "request": "0",
+        "input": 0.1612,
+        "output": 1
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-3-1b-it",
+      "is_gated": true,
+      "created": 1751081405,
+      "model_class": "gemma3t-1b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-4-E4B-it",
+      "is_gated": false,
+      "created": 1775634921,
+      "model_class": "gemma4-e4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-VL-8B-Instruct",
+      "is_gated": false,
+      "created": 1778184023,
+      "model_class": "qwen3vl-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001078",
+        "completion": "0.0000009325",
+        "image": "0",
+        "request": "0",
+        "input": 0.10775,
+        "output": 0.9325
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-4B",
+      "is_gated": false,
+      "created": 1751086104,
+      "model_class": "qwen3-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "farbodtavakkoli/OTel-2.0-LLM-31B-IT",
+      "is_gated": false,
+      "created": 1784833511,
+      "model_class": "gemma4-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "mistralai/Mistral-7B-Instruct-v0.3",
+      "is_gated": false,
+      "created": 1765303427,
+      "model_class": "mistral-v01-7b",
+      "owned_by": "Feather",
+      "context_length": 4096,
+      "max_completion_tokens": 4096,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "is_gated": false,
+      "created": 1754562192,
+      "model_class": "gpt-oss-120b",
+      "owned_by": "Feather",
+      "context_length": 131072,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.00000055",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.55
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-4-E2B-it",
+      "is_gated": false,
+      "created": 1775634841,
+      "model_class": "gemma4-e2b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000008",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.08,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-VL-4B-Instruct",
+      "is_gated": false,
+      "created": 1778184068,
+      "model_class": "qwen3vl-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-Embedding-4B",
+      "is_gated": false,
+      "created": 1777309767,
+      "model_class": "qwen3-embedding-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000002",
+        "completion": "0",
+        "image": "0",
+        "request": "0",
+        "input": 0.02,
+        "output": 0
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "farbodtavakkoli/OTel-LLM-E4B-IT",
+      "is_gated": false,
+      "created": 1782477770,
+      "model_class": "gemma4-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.2
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-14B-Instruct",
+      "is_gated": false,
+      "created": 1739245009,
+      "model_class": "qwen25-14b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001078",
+        "completion": "0.00000028",
+        "image": "0",
+        "request": "0",
+        "input": 0.10775,
+        "output": 0.28
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-4B-Instruct-2507",
+      "is_gated": false,
+      "created": 1754506805,
+      "model_class": "qwen3-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-VL-32B-Instruct",
+      "is_gated": false,
+      "created": 1778184304,
+      "model_class": "qwen3vl-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.000000104",
+        "completion": "0.000000416",
+        "image": "0",
+        "request": "0",
+        "input": 0.104,
+        "output": 0.416
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-Embedding-8B",
+      "is_gated": false,
+      "created": 1776371230,
+      "model_class": "qwen3-embedding-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000001",
+        "completion": "0",
+        "image": "0",
+        "request": "0",
+        "input": 0.01,
+        "output": 0
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.5-2B",
+      "is_gated": false,
+      "created": 1772977794,
+      "model_class": "qwen3.5-2b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000008",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.08,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "zai-org/GLM-5.2",
+      "is_gated": false,
+      "created": 1781637564,
+      "model_class": "glm52-753b",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.000001",
+        "completion": "0.000004",
+        "image": "0",
+        "request": "0",
+        "input": 1,
+        "output": 4
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3.5-27B",
+      "is_gated": false,
+      "created": 1773649016,
+      "model_class": "qwen3.5-27b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.000000265",
+        "completion": "0.00000228",
+        "image": "0",
+        "request": "0",
+        "input": 0.265,
+        "output": 2.28
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-14B-Instruct",
+      "is_gated": false,
+      "created": 1739621459,
+      "model_class": "qwen25-14b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004312",
+        "completion": "0.00000112",
+        "image": "0",
+        "request": "0",
+        "input": 0.431,
+        "output": 1.12
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2-1.5B-Instruct",
+      "is_gated": false,
+      "created": 1749749658,
+      "model_class": "qwen25-1b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "nvidia/Gemma-4-31B-IT-NVFP4",
+      "is_gated": false,
+      "created": 1778616163,
+      "model_class": "gemma4-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "is_gated": false,
+      "created": 1751086112,
+      "model_class": "tinyllama-1b1",
+      "owned_by": "Feather",
+      "context_length": 2048,
+      "max_completion_tokens": 2048,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-0.5B",
+      "is_gated": false,
+      "created": 1750047511,
+      "model_class": "qwen25-0b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Flash",
+      "is_gated": false,
+      "created": 1777346587,
+      "model_class": "deepseek4-284b",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.00000028",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.28
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-VL-2B-Instruct",
+      "is_gated": false,
+      "created": 1778184030,
+      "model_class": "qwen3vl-2b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-14B",
+      "is_gated": false,
+      "created": 1747094414,
+      "model_class": "qwen3-14b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000012",
+        "completion": "0.00000024",
+        "image": "0",
+        "request": "0",
+        "input": 0.12,
+        "output": 0.24
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "ResembleAI/chatterbox",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Meta-Llama-3-8B",
+      "is_gated": true,
+      "created": 1726672977,
+      "model_class": "llama3-8b",
+      "owned_by": "Feather",
+      "context_length": 8192,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000037",
+        "completion": "0.00000038",
+        "image": "0",
+        "request": "0",
+        "input": 0.37,
+        "output": 0.38
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "zai-org/GLM-4.7-Flash",
+      "is_gated": false,
+      "created": 1770936747,
+      "model_class": "glm47-flash",
+      "owned_by": "Feather",
+      "context_length": 202752,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.0000000653",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.06525,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "is_gated": false,
+      "created": 1739621456,
+      "model_class": "qwen25-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000068",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.68,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "is_gated": true,
+      "created": 1718928392,
+      "model_class": "llama3-8b",
+      "owned_by": "Feather",
+      "context_length": 8192,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000000925",
+        "completion": "0.000000095",
+        "image": "0",
+        "request": "0",
+        "input": 0.0925,
+        "output": 0.095
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "is_gated": false,
+      "created": 1772243677,
+      "model_class": "qwen3moe-30b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.000000125",
+        "completion": "0.00000045",
+        "image": "0",
+        "request": "0",
+        "input": 0.125,
+        "output": 0.45
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-32B-Instruct",
+      "is_gated": false,
+      "created": 1737332120,
+      "model_class": "qwen25-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000068",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.68,
+        "output": 1.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "moonshotai/Kimi-K3",
+      "is_gated": false,
+      "created": 1785207017,
+      "model_class": "kimi3-2780b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "image": "0",
+        "request": "0",
+        "input": 2,
+        "output": 10
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.2-1B",
+      "is_gated": true,
+      "created": 1749756556,
+      "model_class": "llama32-1b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.000000108",
+        "completion": "0.000000804",
+        "image": "0",
+        "request": "0",
+        "input": 0.108,
+        "output": 0.804
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Pro",
+      "is_gated": false,
+      "created": 1777346643,
+      "model_class": "deepseek4-1.6t",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.0000016",
+        "completion": "0.0000032",
+        "image": "0",
+        "request": "0",
+        "input": 1.6,
+        "output": 3.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-3-4b-it",
+      "is_gated": true,
+      "created": 1751081701,
+      "model_class": "gemma3-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000001",
+        "image": "0",
+        "request": "0",
+        "input": 0.05,
+        "output": 0.1
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "is_gated": false,
+      "created": 1765329982,
+      "model_class": "qwen3moe-30b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.000000125",
+        "completion": "0.00000045",
+        "image": "0",
+        "request": "0",
+        "input": 0.125,
+        "output": 0.45
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Meta-Llama-3.1-8B",
+      "is_gated": true,
+      "created": 1726585673,
+      "model_class": "llama31-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.00000026",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.26
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.1-8B",
+      "is_gated": true,
+      "created": 1749719532,
+      "model_class": "llama31-8b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.00000026",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.26
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-3-12b-it",
+      "is_gated": true,
+      "created": 1745952159,
+      "model_class": "gemma3-12b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.00000015",
+        "image": "0",
+        "request": "0",
+        "input": 0.05,
+        "output": 0.15
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "mistralai/Mistral-7B-Instruct-v0.2",
+      "is_gated": false,
+      "created": 1727235353,
+      "model_class": "mistral-v02-7b",
+      "owned_by": "Feather",
+      "context_length": 8192,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.2-3B-Instruct",
+      "is_gated": true,
+      "created": 1751081397,
+      "model_class": "llama32-3b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000000509",
+        "completion": "0.000000335",
+        "image": "0",
+        "request": "0",
+        "input": 0.0509,
+        "output": 0.335
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "is_gated": false,
+      "created": 1731365000,
+      "model_class": "qwen25-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000068",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.68,
+        "output": 1.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V3-0324",
+      "is_gated": false,
+      "created": 1742928105,
+      "model_class": "deepseek-v3-lc",
+      "owned_by": "Feather",
+      "context_length": 131072,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.00000159",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 1.59
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-VL-32B-Instruct",
+      "is_gated": false,
+      "created": 1778188429,
+      "model_class": "qwen25vl-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000106",
+        "completion": "0.0000026",
+        "image": "0",
+        "request": "0",
+        "input": 1.06,
+        "output": 2.6
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V3.2",
+      "is_gated": false,
+      "created": 1769414796,
+      "model_class": "deepseek-v3.2",
+      "owned_by": "Feather",
+      "context_length": 131072,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.0000002995",
+        "completion": "0.00000045",
+        "image": "0",
+        "request": "0",
+        "input": 0.2995,
+        "output": 0.45
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "is_gated": false,
+      "created": 1785725634,
+      "model_class": "deepseek4-284b",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.0000001385",
+        "completion": "0.000000279",
+        "image": "0",
+        "request": "0",
+        "input": 0.1385,
+        "output": 0.279
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-1.7B-Base",
+      "is_gated": false,
+      "created": 1765308302,
+      "model_class": "qwen3-1b7",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2-0.5B",
+      "is_gated": false,
+      "created": 1750047535,
+      "model_class": "qwen25-0b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "ByteDance-Seed/UI-TARS-1.5-7B",
+      "is_gated": false,
+      "created": 1778188593,
+      "model_class": "qwen25vl-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.2
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "MiniMaxAI/MiniMax-M2.7",
+      "is_gated": false,
+      "created": 1776371834,
+      "model_class": "minimax-m2-228b7",
+      "owned_by": "Feather",
+      "context_length": 204800,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+      "is_gated": false,
+      "created": 1781553860,
+      "model_class": "nemotronh-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000005",
+        "completion": "0.0000002",
+        "image": "0",
+        "request": "0",
+        "input": 0.05,
+        "output": 0.2
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "moonshotai/Kimi-K2.5",
+      "is_gated": false,
+      "created": 1769554074,
+      "model_class": "kimi-k25",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000077",
+        "completion": "0.0000035",
+        "image": "0",
+        "request": "0",
+        "input": 0.77,
+        "output": 3.5
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "microsoft/phi-2",
+      "is_gated": false,
+      "created": 1751081466,
+      "model_class": "phi2-3b",
+      "owned_by": "Feather",
+      "context_length": 2048,
+      "max_completion_tokens": 2048,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+      "is_gated": false,
+      "created": 1773901105,
+      "model_class": "nemotron3-120b",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "max_completion_tokens": 4096,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.000000125",
+        "completion": "0.00000115",
+        "image": "0",
+        "request": "0",
+        "input": 0.125,
+        "output": 1.15
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-1.5B",
+      "is_gated": false,
+      "created": 1749749648,
+      "model_class": "qwen25-1b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "is_gated": false,
+      "created": 1737703140,
+      "model_class": "qwen25-14b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004312",
+        "completion": "0.00000112",
+        "image": "0",
+        "request": "0",
+        "input": 0.431,
+        "output": 1.12
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-7B",
+      "is_gated": false,
+      "created": 1739621537,
+      "model_class": "qwen25-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000068",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.68,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "wangzhang/gemma-4-31B-it-abliterated",
+      "is_gated": false,
+      "created": 1783326877,
+      "model_class": "gemma4-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000056",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.56,
+        "output": 1.6
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "moonshotai/Kimi-K2.6",
+      "is_gated": false,
+      "created": 1776970743,
+      "model_class": "kimi-k25",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000077",
+        "completion": "0.0000035",
+        "image": "0",
+        "request": "0",
+        "input": 0.77,
+        "output": 3.5
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Meta-Llama-3.1-70B-Instruct",
+      "is_gated": true,
+      "created": 1722506685,
+      "model_class": "llama31-70b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000072",
+        "completion": "0.00000072",
+        "image": "0",
+        "request": "0",
+        "input": 0.72,
+        "output": 0.72
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "meta-llama/Llama-3.1-70B-Instruct",
+      "is_gated": true,
+      "created": 1751081440,
+      "model_class": "llama31-70b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000288",
+        "completion": "0.00000288",
+        "image": "0",
+        "request": "0",
+        "input": 2.88,
+        "output": 2.88
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-0.6B-Base",
+      "is_gated": false,
+      "created": 1749749012,
+      "model_class": "qwen3-0b6",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-3-27b-it",
+      "is_gated": true,
+      "created": 1743828257,
+      "model_class": "gemma3-27b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.0000001",
+        "completion": "0.0000003",
+        "image": "0",
+        "request": "0",
+        "input": 0.1,
+        "output": 0.3
+      },
+      "features": {
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "SWivid/F5-TTS",
+      "is_gated": false,
+      "created": 1785442328,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "is_gated": false,
+      "created": 1749749699,
+      "model_class": "qwen25-1b5",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000004",
+        "completion": "0.00000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.04,
+        "output": 0.08
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-4B-Base",
+      "is_gated": false,
+      "created": 1751086414,
+      "model_class": "qwen3-4b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "MiniMaxAI/MiniMax-M2.5",
+      "is_gated": false,
+      "created": 1771000351,
+      "model_class": "minimax-m25",
+      "owned_by": "Feather",
+      "context_length": 204800,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.000000295",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.295,
+        "output": 1.2
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-4-31B",
+      "is_gated": false,
+      "created": 1775634962,
+      "model_class": "gemma4-31b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000014",
+        "completion": "0.0000004",
+        "image": "0",
+        "request": "0",
+        "input": 0.14,
+        "output": 0.4
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen2.5-7B",
+      "is_gated": false,
+      "created": 1739245030,
+      "model_class": "qwen25-7b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000068",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.68,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "google/gemma-2-2b-it",
+      "is_gated": true,
+      "created": 1749719537,
+      "model_class": "gemma2-2b",
+      "owned_by": "Feather",
+      "context_length": 8192,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000032",
+        "completion": "0.0000016",
+        "image": "0",
+        "request": "0",
+        "input": 0.32,
+        "output": 1.6
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "is_gated": false,
+      "created": 1737702927,
+      "model_class": "qwen25-32b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "concurrency_cost": 2,
+      "pricing": {
+        "prompt": "0.00000272",
+        "completion": "0.0000048",
+        "image": "0",
+        "request": "0",
+        "input": 2.72,
+        "output": 4.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "moonshotai/Kimi-K2.7-Code",
+      "is_gated": false,
+      "created": 1781391379,
+      "model_class": "kimi-k25",
+      "owned_by": "Feather",
+      "context_length": 262144,
+      "concurrency_cost": 4,
+      "pricing": {
+        "prompt": "0.00000077",
+        "completion": "0.0000035",
+        "image": "0",
+        "request": "0",
+        "input": 0.77,
+        "output": 3.5
+      },
+      "features": {
+        "tool_use": true,
+        "image_input": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "mistralai/Mistral-7B-v0.1",
+      "is_gated": false,
+      "created": 1764360301,
+      "model_class": "mistral-v01-7b",
+      "owned_by": "Feather",
+      "context_length": 4096,
+      "max_completion_tokens": 4096,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "features": {
+        "tool_use": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "microsoft/phi-4",
+      "is_gated": false,
+      "created": 1778188396,
+      "model_class": "phi4-14b",
+      "owned_by": "Feather",
+      "context_length": 32768,
+      "max_completion_tokens": 32768,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.00000007",
+        "completion": "0.00000014",
+        "image": "0",
+        "request": "0",
+        "input": 0.07,
+        "output": 0.14
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "microsoft/Phi-3-mini-4k-instruct",
+      "is_gated": false,
+      "created": 1751081410,
+      "model_class": "phi3-4b",
+      "owned_by": "Feather",
+      "context_length": 4096,
+      "max_completion_tokens": 4096,
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000004",
+        "completion": "0.0000008",
+        "image": "0",
+        "request": "0",
+        "input": 0.4,
+        "output": 0.8
+      },
+      "available_on_current_plan": true
+    }
+  ],
+  "pagination": {
+    "current_page": 1,
+    "per_page": 100,
+    "total_items": 44803,
+    "total_pages": 449
+  },
+  "total": 44803
+}
+
+============================================================
+ TEST 2A - MATCHING MODEL ENTRY
+============================================================
+{
+  "id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "is_gated": false,
+  "created": 1785442329,
+  "model_class": "tts-standard",
+  "owned_by": "Feather",
+  "concurrency_cost": 1,
+  "pricing": {
+    "prompt": "0.0000003",
+    "completion": "0.0000012",
+    "image": "0",
+    "request": "0",
+    "input": 0.3,
+    "output": 1.2
+  },
+  "features": {
+    "audio_output": true
+  },
+  "available_on_current_plan": true
+}
+
+============================================================
+ TEST 2B - AUDIO MODEL LIST
+============================================================
+Method: GET
+URL: https://api.featherless.ai/v1/models
+Status: 200
+Content-Type: application/json; charset=utf-8
+Content-Length: 2936
+Elapsed: 1.340 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "data": [
+    {
+      "id": "hexgrad/Kokoro-82M",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "ResembleAI/chatterbox",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "SWivid/F5-TTS",
+      "is_gated": false,
+      "created": 1785442328,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "sesame/csm-1b",
+      "is_gated": true,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "canopylabs/orpheus-3b-0.1-ft",
+      "is_gated": true,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "nari-labs/Dia-1.6B",
+      "is_gated": false,
+      "created": 1785442328,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "ResembleAI/chatterbox-turbo",
+      "is_gated": false,
+      "created": 1785442329,
+      "model_class": "tts-standard",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    },
+    {
+      "id": "ACE-Step/ACE-Step-v1-3.5B",
+      "is_gated": false,
+      "created": 1785442330,
+      "model_class": "audio-music",
+      "owned_by": "Feather",
+      "concurrency_cost": 1,
+      "pricing": {
+        "prompt": "0.0000003",
+        "completion": "0.0000012",
+        "image": "0",
+        "request": "0",
+        "input": 0.3,
+        "output": 1.2
+      },
+      "features": {
+        "audio_output": true
+      },
+      "available_on_current_plan": true
+    }
+  ],
+  "pagination": {
+    "current_page": 1,
+    "per_page": 100,
+    "total_items": 11,
+    "total_pages": 1
+  },
+  "total": 11
+}
+
+============================================================
+ TEST 2B - AUDIO/TTS MODEL REPORT
+============================================================
+Models with audio/speech/TTS-related metadata: 9
+- hexgrad/Kokoro-82M
+- Qwen/Qwen3-TTS-12Hz-1.7B-Base
+- ResembleAI/chatterbox
+- SWivid/F5-TTS
+- sesame/csm-1b
+- canopylabs/orpheus-3b-0.1-ft
+- nari-labs/Dia-1.6B
+- ResembleAI/chatterbox-turbo
+- ACE-Step/ACE-Step-v1-3.5B
+
+============================================================
+ PLAN METADATA
+============================================================
+Method: GET
+URL: https://api.featherless.ai/v1/plan
+Status: 200
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Elapsed: 1.150 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "id": "feather_pro_plus",
+  "name": "Feather Chat (formerly Premium)",
+  "max_context_length": 32768,
+  "max_model_size": null,
+  "concurrency": 4
+}
+
+============================================================
+ TEST 3 - OPENAI-STYLE TTS ENDPOINT
+============================================================
+Method: POST
+URL: https://api.featherless.ai/v1/audio/speech
+Request JSON:
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "input": "Hola, soy GIANA. Esta es una prueba de síntesis de voz en español.",
+  "voice": "af_heart"
+}
+Status: 400
+Content-Type: application/json; charset=utf-8
+Content-Length: 247
+Elapsed: 1.435 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "247",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "error": {
+    "message": "Voice 'af_heart' is not available for model 'Qwen/Qwen3-TTS-12Hz-1.7B-Base'. Available: Aiden, Dylan, Eric, Ono_anna, Ryan, Serena, Sohee, Uncle_fu, Vivian.",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "invalid_voice"
+  }
+}
+Endpoint classification: ENDPOINT EXISTS BUT PAYLOAD MAY BE INVALID
+
+============================================================
+ TEST 5 - CHAT COMPLETIONS WITH TTS MODEL
+============================================================
+Method: POST
+URL: https://api.featherless.ai/v1/chat/completions
+Request JSON:
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hola, soy GIANA. Esta es una prueba de voz."
+    }
+  ]
+}
+Status: 503
+Content-Type: application/json; charset=utf-8
+Content-Length: 175
+Elapsed: 2.394 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "175",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "error": {
+    "message": "Qwen/Qwen3-TTS-12Hz-1.7B-Base is temporarily at capacity. Please try again shortly.",
+    "type": "completions_error",
+    "param": null,
+    "code": "capacity_exhausted"
+  }
+}
+
+============================================================
+ TEST 6 - COMPLETIONS WITH TTS MODEL
+============================================================
+Method: POST
+URL: https://api.featherless.ai/v1/completions
+Request JSON:
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "prompt": "Hola, soy GIANA. Esta es una prueba de voz."
+}
+Status: 503
+Content-Type: application/json; charset=utf-8
+Content-Length: 175
+Elapsed: 1.831 s
+Response headers:
+{
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "175",
+  "Server": "cloudflare"
+}
+Response JSON:
+{
+  "error": {
+    "message": "Qwen/Qwen3-TTS-12Hz-1.7B-Base is temporarily at capacity. Please try again shortly.",
+    "type": "completions_error",
+    "param": null,
+    "code": "capacity_exhausted"
+  }
+}
+
+============================================================
+ TEST 7 - OPTIONS /audio/speech
+============================================================
+Method: OPTIONS
+URL: https://api.featherless.ai/v1/audio/speech
+Status: 400
+Content-Type: text/plain
+Content-Length: 25
+Elapsed: 0.918 s
+Response headers:
+{
+  "Content-Type": "text/plain",
+  "Content-Length": "25",
+  "Server": "cloudflare"
+}
+Response body preview: Invalid Preflight Request
+
+============================================================
+ TEST 7 - OPTIONS /audio
+============================================================
+Method: OPTIONS
+URL: https://api.featherless.ai/v1/audio
+Status: 400
+Content-Type: text/plain
+Content-Length: 25
+Elapsed: 1.019 s
+Response headers:
+{
+  "Content-Type": "text/plain",
+  "Content-Length": "25",
+  "Server": "cloudflare"
+}
+Response body preview: Invalid Preflight Request
+
+============================================================
+ TEST 7 - OPTIONS /speech
+============================================================
+Method: OPTIONS
+URL: https://api.featherless.ai/v1/speech
+Status: 400
+Content-Type: text/plain
+Content-Length: 25
+Elapsed: 0.712 s
+Response headers:
+{
+  "Content-Type": "text/plain",
+  "Content-Length": "25",
+  "Server": "cloudflare"
+}
+Response body preview: Invalid Preflight Request
+
+============================================================
+ TEST 7 - OPTIONS /tts
+============================================================
+Method: OPTIONS
+URL: https://api.featherless.ai/v1/tts
+Status: 400
+Content-Type: text/plain
+Content-Length: 25
+Elapsed: 0.918 s
+Response headers:
+{
+  "Content-Type": "text/plain",
+  "Content-Length": "25",
+  "Server": "cloudflare"
+}
+Response body preview: Invalid Preflight Request
+
+============================================================
+ FINAL DIAGNOSIS
+============================================================
+MODEL EXISTS: YES
+MODEL AVAILABLE ON PLAN: YES
+MODEL DECLARES AUDIO: YES
+MODEL DECLARES TTS: YES
+/audio/speech EXISTS: ENDPOINT EXISTS BUT PAYLOAD MAY BE INVALID
+TTS REQUEST ACCEPTED: NO
+AUDIO RECEIVED: NO
+OUTPUT FILE: NONE
+MOST IMPORTANT SERVER MESSAGE: Voice 'af_heart' is not available for model 'Qwen/Qwen3-TTS-12Hz-1.7B-Base'. Available: Aiden, Dylan, Eric, Ono_anna, Ryan, Serena, Sohee, Uncle_fu, Vivian.
+LIKELY CONCLUSION: The audio route appears to exist, but the API rejected this payload. Inspect its error message.
