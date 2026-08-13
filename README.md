@@ -1,203 +1,184 @@
-# GIANA · Asistente de Viajes | Geoparque Manantiales Serranos
+# GIANA · Asistente de Voz Híbrido | Geoparque Manantiales Serranos
 
-GIANA es una asistente conversacional **RAG** (Retrieval Augmented Generation)
-especializada en el **Geoparque Manantiales Serranos** del departamento de
-Lavalleja, Uruguay. Responde preguntas sobre atractivos, rutas, alojamiento,
-historia y naturaleza del geoparque **solo** con información verificada que se
-haya indexado previamente, evitando inventar datos.
+GIANA es un asistente de voz conversacional **RAG** especializado en el
+**Geoparque Manantiales Serranos** (Lavalleja, Uruguay). Opera con una
+arquitectura **híbrida**: la inferencia de audio y embeddings corre
+**localmente en GPU NVIDIA**, mientras que el LLM vive en la nube.
 
-## ¿Qué problema resuelve?
-
-Permite a visitantes y turistas consultar, en lenguaje natural, información
-sobre el geoparque: qué visitar, cómo llegar, qué hacer, la historia del lugar
-y más, obteniendo respuestas basadas en documentos verificados.
-
-## Stack
-
-| Componente | Tecnología |
-| --- | --- |
-| Base de datos vectorial | **Qdrant** |
-| Orquestación | **LangGraph** (StateGraph) |
-| Inferencia del LLM | **Featherless AI** |
-| Modelo base actual | `nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16` (configurado en `.env`) |
-| Voz preparada | **Featherless AI** con `Qwen/Qwen3-TTS-12Hz-1.7B-Base` |
-| Embeddings | **FastEmbed ONNX** (`paraphrase-multilingual-MiniLM-L12-v2`, 384 dim) |
-| UI | **Streamlit** |
-
-Los embeddings se generan localmente con **FastEmbed** (motor ONNX de Qdrant,
-sin PyTorch). Liviano y apto para servidores CPU en producción.
-
-## Estructura del proyecto
+## Arquitectura
 
 ```
-RAG-DOLL/
-├── app.py                 # Interfaz Streamlit del chat (solo UI)
-├── start_ingest.py        # Panel visual de ingesta (subir/indexar/probar)
-├── .env                   # Variables de entorno (NO se versiona — ver .env.example)
-├── .env.example           # Plantilla de variables requeridas
-├── requirements.txt
-├── README.md
-│
-├── docs/
-│   ├── GIANA_Documentacion.pdf    # Documentación completa del proyecto (18 pág.)
-│   └── generar_documentacion.py   # Script ReportLab que genera el PDF
-│
-├── giana/                 # Lógica del asistente
-│   ├── config.py          # Configuración centralizada (.env)
-│   ├── prompts.py         # Prompt del sistema y personalidad de GIANA
-│   ├── state.py           # Estado del grafo (LangGraph)
-│   ├── embeddings.py      # FastEmbed/ONNX (texto -> vectores, sin torch)
-│   ├── qdrant_store.py    # Cliente y operaciones de Qdrant
-│   ├── retriever.py       # Embeddings + búsqueda en Qdrant
-│   ├── ai_client_config.py# Cliente de IA para Featherless (streaming)
-│   ├── tts_client.py      # Estado e interfaz TTS de Featherless
-│   ├── guardrails.py      # Reglas deterministas (respuestas fijas)
-│   ├── formatting.py      # Formateo de contexto y prompts
-│   └── graph.py           # Flujo principal con LangGraph + stream_giana()
-│
-├── ingestion/             # Indexación de documentos
-│   ├── load_documents.py  # Lee .txt / .md / .pdf
-│   ├── extract.py         # Extrae texto (incluye PDF con pypdf)
-│   ├── chunk_text.py      # Divide texto en chunks
-│   └── ingest_to_qdrant.py# Lógica de ingesta + script CLI
-│
-└── data/
-    ├── documents/         # Aquí van tus .txt / .md / .pdf a indexar (no versionados)
-    └── voices/            # Referencias privadas opcionales para la voz de GIANA
+MICRÓFONO (navegador)
+    ↓ WAV mono 16 kHz
+Parakeet TDT 0.6B v3          (GPU LOCAL · STT)
+    ↓ transcripción español
+Qwen3-Embedding 0.6B           (GPU LOCAL · embeddings 1024 dim)
+    ↓ vector
+Qdrant local                  (búsqueda semántica)
+    ↓ contexto RAG
+Gemma 4 E2B-it                 (FEATHERLESS AI · LLM cloud)
+    ↓ respuesta textual
+Kokoro-82M                     (GPU LOCAL · TTS español)
+    ↓ audio WAV
+REPRODUCTOR (navegador)
 ```
 
-## 1. Configurar el archivo `.env`
+| Capa | Tecnología | Dónde |
+| --- | --- | --- |
+| STT | NVIDIA Parakeet TDT 0.6B v3 (`nvidia/parakeet-tdt-0.6b-v3`) | GPU local (fp16) |
+| Embeddings | Qwen3-Embedding 0.6B (`Qwen/Qwen3-Embedding-0.6B`) | GPU local (fp16, 1024 dim) |
+| Base vectorial | Qdrant | Local (`http://localhost:6333`) |
+| LLM | Gemma 4 E2B-it (`google/gemma-4-E2B-it`) | Featherless AI (cloud) |
+| TTS | Kokoro-82M (`hexgrad/Kokoro-82M`, voz `ef_dora`) | GPU local |
+| UI | Streamlit (voice-first) | Local |
+| Orquestación | LangGraph | Local |
 
-Copia `.env.example` a `.env` y completa los valores:
+**Principio**: Featherless SOLO ejecuta el LLM. STT, embeddings y TTS son 100% locales.
+
+## Requisitos
+
+- **GPU NVIDIA** con ≥ 6 GB VRAM (probado en RTX 3050 8 GB).
+- **Driver NVIDIA** compatible con CUDA 12.1+.
+- **Python 3.11** (recomendado; no 3.14 por compatibilidad CUDA/Kokoro).
+- **PyTorch CUDA** (no CPU).
+- **Qdrant** local (Docker o binario) en `http://localhost:6333`.
+- **espeak-ng** (para fonetización española de Kokoro; en Windows, descargar de
+  https://github.com/espeak-ng/espeak-ng/releases y agregar al PATH).
+- **FFmpeg** (opcional, solo para benchmarks/tests con audio de prueba).
+
+## Instalación
 
 ```bash
-cp .env.example .env
+# 1. Crear entorno virtual con Python 3.11
+python -m venv .venv
+.venv\Scripts\activate  # Windows
+
+# 2. Actualizar pip
+python -m pip install --upgrade pip
+
+# 3. Instalar PyTorch CUDA 12.1 (PRIMERO)
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 4. Instalar el resto
+pip install -r requirements.txt
+
+# 5. Verificar CUDA
+python test_gpu.py
+# Debe mostrar: CUDA READY
+
+# 6. Configurar .env
+copy .env.example .env
+# Editar .env y completar FEATHERLESS_API_KEY
 ```
 
-Variables requeridas:
+## Configuración (.env)
+
+Variables clave (ver `.env.example` para el completo):
 
 ```env
-FEATHERLESS_API_KEY=
-FEATHERLESS_BASE_URL=https://api.featherless.ai/v1
-FEATHERLESS_MODEL_BASE=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
-FEATHERLESS_MODEL_TOOLS=nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
-FEATHERLESS_MODEL_FALLBACK=
-AI_TEMPERATURE=0.2
-AI_MAX_TOKENS=2048
-AI_TOP_P=0.9
-GIANA_APP_NAME=GIANA
-GIANA_APP_URL=
+# CUDA
+LOCAL_AI_DEVICE=cuda
+LOCAL_AI_REQUIRE_CUDA=true
+GPU_RESIDENCY_MODE=all          # o "sequential" si hay OOM
 
-TTS_ENABLED=true
-FEATHERLESS_MODEL_TTS=Qwen/Qwen3-TTS-12Hz-1.7B-Base
-FEATHERLESS_TTS_VOICE=Serena
-TTS_LANGUAGE=Spanish
-TTS_DEFAULT_RESPONSE_MODE=text
-TTS_OUTPUT_FORMAT=wav
-TTS_TIMEOUT_SECONDS=120
-TTS_REFERENCE_AUDIO_PATH=data/voices/giana_reference.wav
-TTS_REFERENCE_TEXT_PATH=data/voices/giana_reference.txt
+# STT
+STT_MODEL=nvidia/parakeet-tdt-0.6b-v3
+STT_DTYPE=float16
 
-QDRANT_URL=http://localhost:6333
-QDRANT_API_KEY=
-QDRANT_COLLECTION_NAME=giana_documents
+# Embeddings
+EMBEDDING_MODEL=Qwen/Qwen3-Embedding-0.6B
+EMBEDDING_DIMENSIONS=1024
+EMBEDDING_BATCH_SIZE=16
 
-EMBEDDING_MODEL_NAME=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+# Qdrant
+QDRANT_COLLECTION=giana_qwen3_1024
+
+# LLM (cloud)
+FEATHERLESS_API_KEY=rc_...
+FEATHERLESS_MODEL_BASE=google/gemma-4-E2B-it
+AI_ENABLE_THINKING=false         # sin efecto en Gemma; reservado para Nemotron
+
+# TTS
+TTS_MODEL=hexgrad/Kokoro-82M
+TTS_VOICE=ef_dora                # voz española
+TTS_LANGUAGE=e
 ```
 
-> `FEATHERLESS_API_KEY`, `FEATHERLESS_BASE_URL` y `FEATHERLESS_MODEL_BASE` son
-> obligatorias para generar respuestas. `FEATHERLESS_MODEL_TOOLS` y
-> `FEATHERLESS_MODEL_FALLBACK` quedan preparados para una evolución futura y no
-> se usan en el flujo actual. Los valores por defecto del RAG son
-> `QDRANT_COLLECTION_NAME=giana_documents`,
-> `EMBEDDING_MODEL_NAME=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`,
-> `VECTOR_SIZE=384`, `TOP_K=8`.
->
-> El proyecto también acepta los nombres `QDRANT_COLLECTION` y `EMBEDDING_MODEL`
-> por compatibilidad con `.env` previos.
-
-**Nunca** subas tu `.env` al repositorio (ya está en `.gitignore`).
-
-## 2. Instalar dependencias
+## Uso
 
 ```bash
-pip install -r requirements.txt
-```
-
-## 3. Cargar documentos
-
-Coloca tus archivos `.txt`, `.md` o `.pdf` dentro de `data/documents/`.
-
-## 4. Ejecutar la ingesta (indexar en Qdrant)
-
-**Opción A · Panel visual (recomendado):**
-
-```bash
+# 1. Cargar documentos en Qdrant (panel visual)
 streamlit run start_ingest.py
-```
-
-Sube archivos `.txt` / `.md` / `.pdf`, ajusta el troceado con deslizadores,
-indexa con un clic, revisa el estado de la colección y prueba la búsqueda
-semántica.
-
-**Opción B · Por consola:**
-
-```bash
+# O por consola:
 python -m ingestion.ingest_to_qdrant
-```
 
-Verás en consola: documentos encontrados, chunks generados, colección usada y
-puntos subidos.
-
-## 5. Correr la aplicación
-
-```bash
+# 2. Iniciar la app de voz
 streamlit run app.py
 ```
 
-Abre el navegador, escribe tu pregunta y GIANA recuperará el contexto desde
-Qdrant, orquestará el flujo con LangGraph y generará la respuesta con Featherless AI.
+## Tests y benchmarks
 
-## Flujo interno (LangGraph)
-
-```
-START
-  -> normalize        (limpia la pregunta)
-  -> fixed_answer     (¿respuesta fija de identidad?)
-        ├─ sí -> END
-        └─ no -> retrieve
-  -> retrieve         (búsqueda semántica en Qdrant)
-  -> generate         (respuesta con Featherless AI)
-  -> END
+```bash
+python test_gpu.py                 # diagnóstico CUDA
+python test_stt_local.py audio.wav  # STT Parakeet
+python test_embedding_local.py     # embeddings Qwen3
+python test_tts_local.py           # TTS Kokoro (genera test_kokoro.wav)
+python test_voice_pipeline.py audio.wav  # pipeline completo
+python benchmark_local_ai.py       # benchmark 5 iteraciones
 ```
 
-## Notas
+## Estructura
 
-- Requiere un **Qdrant** accesible (local con Docker o Qdrant Cloud). Si usas
-  `QDRANT_URL=http://localhost:6333`, el servicio debe estar iniciado y escuchar
-  en ese puerto. Si no está disponible, el chat continúa con Featherless, sin
-  fuentes documentales, y muestra una advertencia discreta.
-- La inferencia se realiza con **Featherless AI** usando el valor de
-  `FEATHERLESS_MODEL_BASE`. Para cambiar de modelo, modifica únicamente esa
-  variable en `.env` y reinicia Streamlit; no hace falta cambiar Python.
-- La interfaz permite elegir **Texto** o **Voz**. Nemotron genera siempre el
-  contenido; el modelo TTS solo debe transformarlo en audio. La selección se
-  conserva durante la sesión.
-- El modelo TTS se configura con `FEATHERLESS_MODEL_TTS`. La carpeta
-  `data/voices/` está reservada para `giana_reference.wav` y
-  `giana_reference.txt`; el texto debe transcribir exactamente el audio. Estos
-  recursos son privados y no se versionan.
-- El modo Voz usa `POST /v1/audio/speech` de Featherless. Nemotron genera el
-  contenido y `FEATHERLESS_MODEL_TTS` únicamente lo sintetiza. La voz se toma
-  de `FEATHERLESS_TTS_VOICE`; cambia su valor y reinicia Streamlit para probar
-  otra voz disponible, por ejemplo `Vivian`, `Sohee` u `Ono_anna`.
-- El audio se mantiene en memoria para la respuesta actual y se reproduce con
-  un reproductor HTML5. Si el navegador bloquea autoplay, el control Play queda
-  disponible. Si TTS falla, GIANA conserva la transcripción sin repetir Nemotron.
-- `giana.ai_client_config.validate_model_availability()` consulta y cachea el
-  estado del modelo al iniciar la aplicación. Si la red falla, muestra una
-  advertencia sin impedir el arranque. `get_plan_details()` permite consultar
-  bajo demanda los límites del plan.
-- La primera ejecución descarga el modelo de embeddings (puede tardar un par de minutos).
-- Los documentos en `data/documents/` no se versionan — coloca tus propios archivos `.txt`, `.md` o `.pdf` y ejecuta la ingesta.
-- La documentación completa del proyecto está en [docs/GIANA_Documentacion.pdf](docs/GIANA_Documentacion.pdf).
+```
+giana/
+├── config.py            # .env + validación
+├── gpu_runtime.py       # gestor CUDA (VRAM, cache, OOM)
+├── stt_local.py         # Parakeet STT (GPU)
+├── embeddings.py        # Qwen3-Embedding (GPU, 1024 dim)
+├── qdrant_store.py      # Qdrant local
+├── retriever.py         # RAG (embedding + Qdrant)
+├── graph.py             # LangGraph (normalize → fixed → retrieve → generate)
+├── ai_client_config.py  # Gemma vía Featherless (streaming SSE)
+├── tts_local.py         # Kokoro TTS (GPU)
+├── voice_pipeline.py   # orquestador completo con métricas
+├── prompts.py          # personalidad de GIANA
+├── state.py            # estado del grafo
+├── formatting.py       # contexto + prompt
+└── guardrails.py       # respuestas fijas
+
+components/
+└── microphone_recorder/ # grabador JS (waveform real, auto-stop 10s)
+
+ingestion/
+├── load_documents.py
+├── extract.py
+├── chunk_text.py
+└── ingest_to_qdrant.py  # Qwen3-Embedding CUDA → Qdrant 1024
+```
+
+## VRAM (RTX 3050 8 GB)
+
+Con `GPU_RESIDENCY_MODE=all` los tres modelos cargados simultáneamente:
+
+| Modelo | VRAM aprox |
+| --- | --- |
+| Parakeet TDT 0.6B (fp16) | ~1.2 GB |
+| Qwen3-Embedding 0.6B (fp16) | ~1.1 GB |
+| Kokoro-82M | ~0.6 GB |
+| **Total residente** | **~2.9 GB** |
+
+Quedan ~5 GB libres para inferencia. Si se produce OOM, cambiar a
+`GPU_RESIDENCY_MODE=sequential` (carga/libera modelos por fase).
+
+## Seguridad
+
+- La API key de Featherless solo vive en `.env` (gitignored). Nunca se loguea.
+- Audio, embeddings y documentos son 100% locales.
+- Solo se envía a Featherless: pregunta + contexto RAG necesario para el LLM.
+
+## Limitaciones
+
+- Requiere GPU NVIDIA CUDA (no hay fallback silencioso a CPU).
+- espeak-ng necesario para fonetización española de Kokoro.
+- La primera ejecución descarga los modelos (~2 GB total en caché HF).
+- Qdrant debe estar corriendo localmente.

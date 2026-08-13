@@ -214,9 +214,8 @@ def stream_giana(question: str, holder: dict | None = None, embedding_provider: 
           holder["context"]        -> contexto concatenado
           holder["error"]          -> mensaje de error (si lo hubo)
 
-    - `embedding_provider` (opcional): "local" (FastEmbed) o "featherless"
-      (Qwen3-Embedding). Selecciona el proveedor de embeddings y la colección
-      Qdrant correspondiente.
+    - `embedding_provider` se mantiene por compatibilidad de firma pero
+      ahora siempre usa el embedding local (Qwen3-Embedding GPU).
 
     Lógica:
     1) Normaliza y comprueba respuestas fijas (identidad) -> se devuelven enteras.
@@ -239,7 +238,7 @@ def stream_giana(question: str, holder: dict | None = None, embedding_provider: 
 
     # 2) Recuperación de contexto (no streaming; es rápido).
     try:
-        docs, context = retrieve_context(pregunta, embedding_provider=embedding_provider)
+        docs, context = retrieve_context(pregunta)
         holder["retrieved_docs"] = docs
         holder["context"] = context
     except Exception:  # noqa: BLE001 - el detalle queda en el log del servidor

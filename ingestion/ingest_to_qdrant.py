@@ -1,19 +1,10 @@
-"""
-ingest_to_qdrant.py
-===================
+"""ingest_to_qdrant.py · Ingesta de documentos a Qdrant con Qwen3-Embedding GPU.
 
-Lógica de ingesta de documentos a Qdrant + script ejecutable por consola.
+Flujo:
+    documentos -> chunking -> Qwen3 Embedding CUDA -> batching -> Qdrant 1024
 
-Este módulo expone funciones reutilizables para que las usen tanto:
-- la línea de comandos (python -m ingestion.ingest_to_qdrant), como
-- la interfaz visual (start_ingest.py).
-
-Flujo de la ingesta:
-1. Tomar documentos (cada uno: {text, source, metadata}).
-2. Dividirlos en chunks.
-3. Generar embeddings.
-4. Crear la colección de Qdrant si no existe.
-5. Hacer upsert de todos los chunks.
+Modificado para la nueva arquitectura: un único proveedor de embeddings
+(Qwen3 local) y una única colección (giana_qwen3_1024).
 """
 
 from __future__ import annotations
@@ -26,7 +17,6 @@ from giana.qdrant_store import ensure_collection_exists, upsert_documents
 from ingestion.chunk_text import chunk_text
 from ingestion.load_documents import DOCUMENTS_DIR, load_documents
 
-# Tipo de la función de progreso: recibe (mensaje, fraccion_0_a_1).
 ProgressCallback = Callable[[str, float], None]
 
 
@@ -35,14 +25,8 @@ def build_chunks(
     chunk_size: int = 900,
     overlap: int = 150,
 ) -> list[dict]:
-    """
-    Convierte la lista de documentos en una lista de chunks listos para indexar.
-
-    Cada chunk hereda la `source` y la `metadata` de su documento, y recibe un
-    `chunk_index` que indica su posición dentro del documento.
-    """
+    """Convierte documentos en chunks listos para indexar."""
     todos_los_chunks: list[dict] = []
-
     for doc in documents:
         partes = chunk_text(doc["text"], chunk_size=chunk_size, overlap=overlap)
         for indice, parte in enumerate(partes):
@@ -54,7 +38,6 @@ def build_chunks(
                     "metadata": doc.get("metadata", {}),
                 }
             )
-
     return todos_los_chunks
 
 
@@ -65,28 +48,19 @@ def ingest_documents(
     progress: ProgressCallback | None = None,
     embedding_provider: str = "local",
 ) -> dict:
-    """
-    Ejecuta la ingesta completa sobre una lista de documentos ya cargados.
+    """Ejecuta la ingesta completa sobre documentos ya cargados.
 
-    `progress` es una función opcional para reportar avance a una UI.
-    `embedding_provider` puede ser "local" (FastEmbed) o "featherless" (Qwen3-Embedding).
-    Devuelve un diccionario con estadísticas:
-        {"documents": int, "chunks": int, "points": int, "collection": str}
+    Devuelve: {"documents", "chunks", "points", "collection"}.
     """
-
     def report(msg: str, frac: float) -> None:
         if progress:
             progress(msg, frac)
 
+    collection_name = settings.qdrant_collection
+    vector_size = settings.embedding_dimensions
+
     report("Dividiendo documentos en chunks...", 0.1)
     chunks = build_chunks(documents, chunk_size=chunk_size, overlap=overlap)
-
-    if embedding_provider == "featherless":
-        collection_name = settings.QDRANT_COLLECTION_FEATHERLESS
-        vector_size = settings.featherless_embedding_dimensions
-    else:
-        collection_name = settings.QDRANT_COLLECTION_NAME
-        vector_size = settings.VECTOR_SIZE
 
     if not chunks:
         report("No se generaron chunks.", 1.0)
@@ -97,18 +71,16 @@ def ingest_documents(
             "collection": collection_name,
         }
 
-    report(f"Generando embeddings de {len(chunks)} chunks ({embedding_provider})...", 0.35)
+    report(
+        f"Generando embeddings de {len(chunks)} chunks (Qwen3-Embedding CUDA, batch={settings.embedding_batch_size})...",
+        0.35,
+    )
     textos = [c["text"] for c in chunks]
-    if embedding_provider == "featherless":
-        from giana.featherless_embeddings import embed_texts_featherless
-
-        vectores = embed_texts_featherless(textos)
-    else:
-        vectores = embed_texts(textos)
+    vectores = embed_texts(textos)
     for chunk, vector in zip(chunks, vectores):
         chunk["vector"] = vector
 
-    report("Asegurando la colección en Qdrant...", 0.7)
+    report(f"Asegurando colección {collection_name} ({vector_size} dim)...", 0.7)
     ensure_collection_exists(collection_name=collection_name, vector_size=vector_size)
 
     report("Subiendo puntos a Qdrant...", 0.85)
@@ -136,14 +108,19 @@ def ingest_from_folder(
 
 
 def main() -> None:
-    """Ejecuta el proceso completo desde consola, mostrando logs simples."""
+    """Script CLI: indexa todos los documentos de la carpeta local."""
     print("=" * 60)
-    print("GIANA · Ingesta de documentos a Qdrant")
+    print("GIANA · Ingesta con Qwen3-Embedding (CUDA)")
     print("=" * 60)
 
     documentos = load_documents()
     print(f"Carpeta de documentos : {DOCUMENTS_DIR}")
     print(f"Documentos encontrados: {len(documentos)}")
+    print(f"Modelo embedding      : {settings.embedding_model}")
+    print(f"Device                : CUDA")
+    print(f"Dimensiones           : {settings.embedding_dimensions}")
+    print(f"Batch                 : {settings.embedding_batch_size}")
+    print(f"Colección             : {settings.qdrant_collection}")
 
     if not documentos:
         print(
@@ -155,7 +132,7 @@ def main() -> None:
     def log(msg: str, _frac: float) -> None:
         print(f"- {msg}")
 
-    print("Procesando... (la primera vez se descarga el modelo de embeddings)")
+    print("\nProcesando... (la primera vez se descarga el modelo de embeddings)")
     stats = ingest_documents(documentos, progress=log)
 
     print("-" * 60)

@@ -34,3 +34,14 @@ data/voices/*
 
 # Índice FAISS antiguo (GIANA migró a Qdrant)
 ximenez_vectors/
+
+# Entorno virtual local (Python 3.11 + PyTorch CUDA)
+.venv/
+
+# Artefactos de tests locales (audio sintetizado, benchmarks)
+test_kokoro.wav
+test_pipeline_output.wav
+test_tts_output.*
+test_tts_stack_output.*
+benchmark_*.json
+*.tmp.wav

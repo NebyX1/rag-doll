@@ -1,23 +1,12 @@
-"""
-qdrant_store.py
-===============
-
-Todo lo relacionado con Qdrant (la base de datos vectorial) vive aquí.
+"""qdrant_store.py · Cliente y operaciones de Qdrant.
 
 Responsabilidades:
 - Crear el cliente de Qdrant.
-- Asegurar que exista la colección (con vectores de 384 dimensiones y distancia Cosine).
+- Asegurar que exista la colección (vectores de 1024 dim, distancia Cosine).
 - Insertar/actualizar documentos (upsert).
 - Buscar documentos similares dado un vector.
 
-Este módulo NO sabe nada de la interfaz (Streamlit) ni del proveedor de IA.
-
-Soporta dos colecciones:
-- Colección local (FastEmbed): settings.QDRANT_COLLECTION_NAME
-- Colección Featherless (Qwen3-Embedding): settings.QDRANT_COLLECTION_FEATHERLESS
-
-Las funciones aceptan `collection_name` y `vector_size` opcionales para no
-romper las llamadas existentes que usan los defaults.
+Usa la colección configurada en settings.qdrant_collection (giana_qwen3_1024).
 """
 
 from __future__ import annotations

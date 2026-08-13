@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --green: #2f6b4f; --blue: #3a8fa6; --red: #c0392b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #183a2d; }
+    .card { border: 1px solid rgba(58,143,166,.28); border-radius: 14px; padding: 16px; background: rgba(58,143,166,.06); }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .timer { font: 600 15px monospace; color: var(--green); }
+    canvas { display: block; width: 100%; height: 64px; border-radius: 8px; background: rgba(47,107,79,.07); }
+    .progress { margin: 9px 0; height: 4px; overflow: hidden; border-radius: 999px; background: rgba(47,107,79,.16); }
+    .progress > div { width: 0; height: 100%; background: var(--blue); transition: width .1s linear; }
+    .controls { text-align: center; }
+    button { border: 0; border-radius: 10px; padding: 9px 24px; color: white; background: var(--green); cursor: pointer; font-size: 15px; font-weight: 700; }
+    button:hover { filter: brightness(.92); }
+    button.recording { background: var(--red); }
+    .status { min-height: 18px; margin-top: 9px; text-align: center; color: #5d6f79; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="head"><strong>🎙️ Preguntale a GIANA</strong><span id="timer" class="timer">00:00.0 / 00:10.0</span></div>
+    <canvas id="wave"></canvas>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="controls"><button id="button" type="button">🎙️ Iniciar grabación</button></div>
+    <div id="status" class="status"></div>
+  </main>
+  <script>
+    (() => {
+      const timer = document.getElementById('timer');
+      const wave = document.getElementById('wave');
+      const ctx = wave.getContext('2d');
+      const bar = document.getElementById('bar');
+      const button = document.getElementById('button');
+      const status = document.getElementById('status');
+      let maxSeconds = 10;
+      let recorder, stream, context, analyser, chunks = [], startedAt, tick, frame;
+
+      // Official Streamlit custom-component protocol.
+      const post = (type, data = {}) => window.parent.postMessage(
+        { isStreamlitMessage: true, type, ...data }, '*'
+      );
+      const height = () => post('streamlit:setFrameHeight', { height: 220 });
+      const ready = () => post('streamlit:componentReady', { apiVersion: 1 });
+
+      const format = seconds => {
+        const whole = Math.floor(seconds);
+        return String(whole).padStart(2, '0') + '.' + Math.floor((seconds - whole) * 10);
+      };
+
+      window.addEventListener('message', event => {
+        if (event.data?.type !== 'streamlit:render') return;
+        maxSeconds = Number(event.data.args?.max_seconds) || 10;
+        timer.textContent = `00:00.0 / 00:${format(maxSeconds)}`;
+        height();
+      });
+
+      const draw = () => {
+        if (!analyser) return;
+        const values = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteTimeDomainData(values);
+        ctx.clearRect(0, 0, wave.width, wave.height);
+        ctx.strokeStyle = '#3a8fa6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const step = wave.width / values.length;
+        for (let i = 0; i < values.length; i += 1) {
+          const y = (values[i] / 128) * (wave.height / 2);
+          if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * step, y);
+        }
+        ctx.stroke();
+        frame = requestAnimationFrame(draw);
+      };
+
+      const rms = audioBuffer => {
+        const data = audioBuffer.getChannelData(0);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 1) sum += data[i] * data[i];
+        return Math.sqrt(sum / data.length);
+      };
+
+      const wav16kMono = audioBuffer => {
+        const source = audioBuffer.getChannelData(0);
+        const length = Math.ceil(source.length * 16000 / audioBuffer.sampleRate);
+        const output = new Float32Array(length);
+        for (let i = 0; i < length; i += 1) output[i] = source[Math.floor(i * audioBuffer.sampleRate / 16000)] || 0;
+        const bytes = new ArrayBuffer(44 + length * 2);
+        const view = new DataView(bytes);
+        const write = (at, value) => { for (let i = 0; i < value.length; i += 1) view.setUint8(at + i, value.charCodeAt(i)); };
+        write(0, 'RIFF'); view.setUint32(4, 36 + length * 2, true); write(8, 'WAVE'); write(12, 'fmt ');
+        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        write(36, 'data'); view.setUint32(40, length * 2, true);
+        for (let i = 0, at = 44; i < length; i += 1, at += 2) {
+          const sample = Math.max(-1, Math.min(1, output[i]));
+          view.setInt16(at, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+        }
+        return bytes;
+      };
+
+      const base64 = buffer => {
+        let binary = '';
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(binary);
+      };
+
+      const resetUi = () => {
+        clearInterval(tick); cancelAnimationFrame(frame);
+        button.textContent = '🎙️ Iniciar grabación';
+        button.classList.remove('recording');
+      };
+
+      const stop = () => {
+        if (recorder?.state === 'recording') recorder.stop();
+        resetUi();
+      };
+
+      const start = async () => {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          context = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = context.createAnalyser(); analyser.fftSize = 2048;
+          context.createMediaStreamSource(stream).connect(analyser);
+          wave.width = wave.clientWidth; wave.height = wave.clientHeight; draw();
+          chunks = [];
+          recorder = new MediaRecorder(stream);
+          recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
+          recorder.addEventListener('stop', async () => {
+            stream.getTracks().forEach(track => track.stop());
+            try {
+              const encoded = await new Blob(chunks, { type: 'audio/webm' }).arrayBuffer();
+              const decoding = new (window.AudioContext || window.webkitAudioContext)();
+              const audio = await decoding.decodeAudioData(encoded);
+              const value = rms(audio);
+              post('streamlit:setComponentValue', { value: { audio_base64: base64(wav16kMono(audio)), rms: value, duration: (Date.now() - startedAt) / 1000 } });
+              status.textContent = value < 0.01 ? 'No detecté voz en la grabación.' : 'Audio listo. Transcribiendo...';
+            } catch (error) { status.textContent = 'No pude procesar la grabación: ' + error.message; }
+          });
+          recorder.start(); startedAt = Date.now();
+          button.textContent = '⏹ Detener'; button.classList.add('recording'); status.textContent = '● REC';
+          tick = setInterval(() => {
+            const elapsed = (Date.now() - startedAt) / 1000;
+            timer.textContent = `00:${format(elapsed)} / 00:${format(maxSeconds)}`;
+            bar.style.width = `${Math.min(100, elapsed / maxSeconds * 100)}%`;
+            if (elapsed >= maxSeconds) stop();
+          }, 100);
+        } catch (error) { status.textContent = 'No pude acceder al micrófono: ' + error.message; resetUi(); }
+      };
+
+      button.addEventListener('click', () => recorder?.state === 'recording' ? stop() : start());
+      ready(); height();
+    })();
+  </script>
+</body>
+</html>

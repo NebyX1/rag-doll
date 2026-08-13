@@ -1,14 +1,8 @@
-"""
-Paquete principal de GIANA.
+"""Paquete principal de GIANA.
 
-GIANA es un asistente RAG (Retrieval Augmented Generation) que responde
-preguntas usando únicamente la información recuperada desde Qdrant.
-
-Aquí solo exponemos las funciones más usadas para que importarlas sea cómodo:
-
-    from giana import ask_giana
+Importar `giana` NO carga el grafo por defecto: los submódulos se importan
+explícitamente cuando hacen falta. Así `giana.config`, `giana.gpu_runtime`,
+`giana.stt_local`, etc. pueden usarse sin arrastrar langgraph ni el LLM.
 """
 
-from giana.graph import ask_giana, build_graph, stream_giana
-
-__all__ = ["ask_giana", "build_graph", "stream_giana"]
+__all__ = []

@@ -1,10 +1,40 @@
-streamlit
-python-dotenv
-qdrant-client
-fastembed
-langgraph
-requests
-pydantic
-typing-extensions
-pypdf
-reportlab
+# ============================================================
+# GIANA · Dependencias (arquitectura híbrida local GPU + cloud LLM)
+# ============================================================
+# LOCAL GPU: STT (Parakeet), Embeddings (Qwen3), TTS (Kokoro), Qdrant
+# CLOUD    : LLM (Nemotron) en Featherless AI
+# ============================================================
+
+# --- UI + orquestación ---
+streamlit>=1.40
+python-dotenv>=1.0
+langgraph>=0.2
+requests>=2.31
+pydantic>=2
+typing-extensions>=4
+
+# --- Qdrant ---
+qdrant-client>=1.7
+
+# --- Ingesta de documentos ---
+pypdf>=4
+
+# --- PyTorch (CUDA 12.1) ---
+# Instalar con: pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.4
+torchaudio>=2.4
+
+# --- STT local (Parakeet TDT) ---
+transformers>=4.52
+accelerate>=0.30
+
+# --- Embeddings local (Qwen3-Embedding) ---
+sentence-transformers>=3.0
+
+# --- Audio ---
+soundfile>=0.12
+librosa>=0.10
+
+# --- TTS local (Kokoro-82M) ---
+kokoro>=0.9
+misaki>=0.9

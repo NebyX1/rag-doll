@@ -64,7 +64,7 @@ def _build_payload(
     if not isinstance(user_prompt, str) or not user_prompt.strip():
         raise AIClientError("El prompt del usuario debe contener texto.")
 
-    return {
+    payload = {
         "model": _configured_model(model),
         "messages": [
             {"role": "system", "content": system_prompt},
@@ -75,6 +75,13 @@ def _build_payload(
         "max_tokens": settings.ai_max_tokens,
         "stream": stream,
     }
+    # Este flag pertenece al chat template de Nemotron. Gemma 4 E2B-it es un
+    # modelo no razonador: enviarle kwargs de thinking es innecesario y puede
+    # causar incompatibilidades con proveedores OpenAI-compatible.
+    selected_model = payload["model"].lower()
+    if "nemotron" in selected_model and hasattr(settings, "ai_enable_thinking"):
+        payload["chat_template_kwargs"] = {"enable_thinking": bool(settings.ai_enable_thinking)}
+    return payload
 
 
 def _response_error(response: requests.Response) -> AIClientError:
@@ -110,7 +117,15 @@ def _extract_answer(data: dict[str, Any]) -> str:
         message = choices[0].get("message") if isinstance(choices[0], dict) else None
         content = message.get("content") if isinstance(message, dict) else None
         if isinstance(content, str):
-            return content.strip()
+            cleaned = content.strip()
+            # Filtrar mensajes de error del modelo que aparecen como contenido.
+            lowered = cleaned.lower()
+            if "does not support image input" in lowered or ("cannot read" in lowered and "image" in lowered):
+                raise AIClientError(
+                    "El modelo reportó que no soporta entrada de imágenes. "
+                    "Verificá que el contexto no contenga referencias a archivos multimedia."
+                )
+            return cleaned
     raise AIClientError("La respuesta del proveedor de IA no tiene el formato esperado.")
 
 
@@ -162,7 +177,16 @@ def _extract_stream_content(event: dict[str, Any]) -> str:
         return ""
     delta = choices[0].get("delta")
     content = delta.get("content") if isinstance(delta, dict) else None
-    return content if isinstance(content, str) else ""
+    if not isinstance(content, str):
+        return ""
+    # Filtrar mensajes de error del modelo que aparecen como contenido
+    # (ej: "Cannot read image.png (this model does not support image input)").
+    # Estos aparecen cuando el modelo recibe contenido que interpreta como
+    # referencia a imagen, pero no son respuestas válidas para el usuario.
+    lowered = content.lower()
+    if "does not support image input" in lowered or "cannot read" in lowered and "image" in lowered:
+        return ""
+    return content
 
 
 def generate_answer_stream(
