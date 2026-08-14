@@ -28,6 +28,7 @@ import logging
 from langgraph.graph import END, START, StateGraph
 
 from giana.ai_client_config import AIClientError, generate_answer, generate_answer_stream
+from giana.conversation import build_chat_messages
 from giana.formatting import build_user_prompt
 from giana.guardrails import answer_fixed_question, normalize_question
 from giana.prompts import FALLBACK_ANSWER, SYSTEM_PROMPT
@@ -96,7 +97,8 @@ def generate_node(state: GianaState) -> GianaState:
     user_prompt = build_user_prompt(state.get("question", ""), context)
 
     try:
-        answer = generate_answer(SYSTEM_PROMPT, user_prompt)
+        messages = build_chat_messages(SYSTEM_PROMPT, [], user_prompt)
+        answer = generate_answer(messages, rag_context_chars=len(context))
         return {"answer": answer or FALLBACK_ANSWER}
     except AIClientError as exc:
         return {
@@ -252,7 +254,8 @@ def stream_giana(question: str, holder: dict | None = None, embedding_provider: 
     # 3) Generación en streaming.
     try:
         algo_emitido = False
-        for chunk in generate_answer_stream(SYSTEM_PROMPT, user_prompt):
+        messages = build_chat_messages(SYSTEM_PROMPT, [], user_prompt)
+        for chunk in generate_answer_stream(messages, rag_context_chars=len(context)):
             algo_emitido = True
             yield chunk
         if not algo_emitido:

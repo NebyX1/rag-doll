@@ -36,7 +36,9 @@
       const button = document.getElementById('button');
       const status = document.getElementById('status');
       let maxSeconds = 10;
-      let recorder, stream, context, analyser, chunks = [], startedAt, tick, frame;
+      let recorder = null, stream = null, context = null, analyser = null;
+      let chunks = [], blob = null, startedAt = 0, tick = null, frame = null;
+      let isStopping = false;
 
       // Official Streamlit custom-component protocol.
       const post = (type, data = {}) => window.parent.postMessage(
@@ -109,17 +111,31 @@
 
       const resetUi = () => {
         clearInterval(tick); cancelAnimationFrame(frame);
+        tick = null; frame = null;
         button.textContent = '🎙️ Iniciar grabación';
         button.classList.remove('recording');
       };
 
+      const resetState = () => {
+        resetUi();
+        recorder = null; stream = null; context = null; analyser = null;
+        chunks = []; blob = null; startedAt = 0; isStopping = false;
+        timer.textContent = `00:00.0 / 00:${format(maxSeconds)}`;
+        bar.style.width = '0%';
+        status.textContent = '';
+        ctx.clearRect(0, 0, wave.width, wave.height);
+      };
+
       const stop = () => {
+        if (isStopping) return;
+        isStopping = true;
         if (recorder?.state === 'recording') recorder.stop();
         resetUi();
       };
 
       const start = async () => {
         try {
+          resetState();
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           context = new (window.AudioContext || window.webkitAudioContext)();
           analyser = context.createAnalyser(); analyser.fftSize = 2048;
@@ -131,13 +147,15 @@
           recorder.addEventListener('stop', async () => {
             stream.getTracks().forEach(track => track.stop());
             try {
-              const encoded = await new Blob(chunks, { type: 'audio/webm' }).arrayBuffer();
+              blob = new Blob(chunks, { type: 'audio/webm' });
+              const encoded = await blob.arrayBuffer();
               const decoding = new (window.AudioContext || window.webkitAudioContext)();
               const audio = await decoding.decodeAudioData(encoded);
               const value = rms(audio);
               post('streamlit:setComponentValue', { value: { audio_base64: base64(wav16kMono(audio)), rms: value, duration: (Date.now() - startedAt) / 1000 } });
               status.textContent = value < 0.01 ? 'No detecté voz en la grabación.' : 'Audio listo. Transcribiendo...';
             } catch (error) { status.textContent = 'No pude procesar la grabación: ' + error.message; }
+            finally { isStopping = false; }
           });
           recorder.start(); startedAt = Date.now();
           button.textContent = '⏹ Detener'; button.classList.add('recording'); status.textContent = '● REC';
@@ -151,6 +169,7 @@
       };
 
       button.addEventListener('click', () => recorder?.state === 'recording' ? stop() : start());
+      resetState();
       ready(); height();
     })();
   </script>

@@ -5,7 +5,7 @@ Flujo:
         -> Parakeet STT (GPU local)
         -> Qwen3 Embedding (GPU local)
         -> Qdrant (local)
-        -> Gemma 4 E2B-it LLM (Featherless cloud, streaming)
+        -> Qwen2.5-3B-Instruct LLM (Featherless cloud, streaming)
         -> Kokoro TTS (GPU local)
         -> Audio WAV (bytes)
 
@@ -22,6 +22,7 @@ import torch
 
 from giana.ai_client_config import AIClientError, generate_answer_stream
 from giana.config import settings
+from giana.conversation import build_chat_messages, build_retrieval_query
 from giana.embeddings import embed_query
 from giana.formatting import build_user_prompt
 from giana.guardrails import answer_fixed_question, normalize_question
@@ -55,15 +56,28 @@ class PipelineMetrics:
 
 
 def _retrieve(question: str) -> tuple[list[dict], str, float, float]:
-    """Recupera contexto: embedding + Qdrant. Devuelve (docs, ctx, emb_t, qdrant_t)."""
+    """Recupera contexto: embedding + Qdrant. Devuelve (docs, ctx, emb_t, qdrant_t).
+
+    El qdrant_t mide SOLO query_points + procesamiento de resultados.
+    El tiempo de embedding se mide por separado.
+    """
     started = time.perf_counter()
     vector = embed_query(question)
     emb_elapsed = time.perf_counter() - started
 
+    # Qdrant: SOLO query_points, sin collection_exists ni health checks.
     started = time.perf_counter()
     documents = search_similar(vector, top_k=settings.TOP_K, collection_name=settings.qdrant_collection)
     relevantes = [d for d in documents if d.get("score", 0.0) >= settings.SCORE_THRESHOLD]
     qdrant_elapsed = time.perf_counter() - started
+
+    logger.info(
+        "[RETRIEVAL] embedding=%.3fs qdrant_query=%.3fs hits=%d relevantes=%d",
+        emb_elapsed,
+        qdrant_elapsed,
+        len(documents),
+        len(relevantes),
+    )
 
     if not relevantes:
         return [], "", emb_elapsed, qdrant_elapsed
@@ -74,7 +88,10 @@ def _retrieve(question: str) -> tuple[list[dict], str, float, float]:
     return relevantes, context, emb_elapsed, qdrant_elapsed
 
 
-def run_voice_pipeline(audio_bytes: bytes) -> tuple[LocalTTSResult | None, PipelineMetrics]:
+def run_voice_pipeline(
+    audio_bytes: bytes,
+    conversation_history: list[dict[str, str]] | None = None,
+) -> tuple[LocalTTSResult | None, PipelineMetrics]:
     """Ejecuta el pipeline completo: STT -> RAG -> LLM -> TTS.
 
     Devuelve (audio_result, metrics). audio_result puede ser None si hay
@@ -111,19 +128,24 @@ def run_voice_pipeline(audio_bytes: bytes) -> tuple[LocalTTSResult | None, Pipel
         metrics.answer = answer
     else:
         # 3) RAG: embedding + Qdrant.
-        docs, context, emb_t, q_t = _retrieve(question)
+        history = conversation_history or []
+        retrieval_query = build_retrieval_query(history, question)
+        docs, context, emb_t, q_t = _retrieve(retrieval_query)
         metrics.retrieved_docs = docs
         metrics.embedding_elapsed = emb_t
         metrics.qdrant_elapsed = q_t
 
-        user_prompt = build_user_prompt(question, context)
+        user_prompt = build_user_prompt(question, context, response_mode="voice")
+        messages = build_chat_messages(SYSTEM_PROMPT, history, user_prompt)
 
         # 4) LLM streaming (Gemma 4 E2B-it vía Featherless).
         llm_start = time.perf_counter()
         answer = ""
         ttft = None
         try:
-            for chunk in generate_answer_stream(SYSTEM_PROMPT, user_prompt):
+            for chunk in generate_answer_stream(
+                messages, rag_context_chars=len(context)
+            ):
                 if ttft is None:
                     ttft = time.perf_counter() - llm_start
                 answer += chunk
@@ -154,7 +176,11 @@ def run_voice_pipeline(audio_bytes: bytes) -> tuple[LocalTTSResult | None, Pipel
     return tts_result, metrics
 
 
-def run_text_pipeline(question: str) -> tuple[str, PipelineMetrics]:
+def run_text_pipeline(
+    question: str,
+    conversation_history: list[dict[str, str]] | None = None,
+    response_mode: str = "text",
+) -> tuple[str, PipelineMetrics]:
     """Pipeline texto: pregunta -> RAG -> LLM streaming. Devuelve (answer, metrics)."""
     metrics = PipelineMetrics()
     if torch.cuda.is_available():
@@ -173,17 +199,20 @@ def run_text_pipeline(question: str) -> tuple[str, PipelineMetrics]:
         metrics.total_elapsed = time.perf_counter() - total_start
         return fija, metrics
 
-    docs, context, emb_t, q_t = _retrieve(question)
+    history = conversation_history or []
+    retrieval_query = build_retrieval_query(history, question)
+    docs, context, emb_t, q_t = _retrieve(retrieval_query)
     metrics.retrieved_docs = docs
     metrics.embedding_elapsed = emb_t
     metrics.qdrant_elapsed = q_t
 
-    user_prompt = build_user_prompt(question, context)
+    user_prompt = build_user_prompt(question, context, response_mode=response_mode)
+    messages = build_chat_messages(SYSTEM_PROMPT, history, user_prompt)
     llm_start = time.perf_counter()
     answer = ""
     ttft = None
     try:
-        for chunk in generate_answer_stream(SYSTEM_PROMPT, user_prompt):
+        for chunk in generate_answer_stream(messages, rag_context_chars=len(context)):
             if ttft is None:
                 ttft = time.perf_counter() - llm_start
             answer += chunk

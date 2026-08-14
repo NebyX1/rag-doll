@@ -5,7 +5,7 @@ debe leer `os.getenv` directamente: todos importan desde aquí.
 
 Arquitectura híbrida:
 - LOCAL GPU : STT (Parakeet), Embeddings (Qwen3), TTS (Kokoro), Qdrant.
-- CLOUD     : LLM (Gemma 4 E2B-it) en Featherless AI.
+- CLOUD     : LLM (Qwen2.5-3B-Instruct) en Featherless AI.
 
 NUNCA se imprimen las claves secretas.
 """
@@ -50,10 +50,16 @@ def _get_float(name: str, default: float) -> float:
 
 
 def _get_bool(name: str, default: bool) -> bool:
+    """Parsea booleanos de entorno sin caer en bool('false') == True."""
     raw = os.getenv(name)
     if raw is None or not raw.strip():
         return default
-    return raw.strip().lower() in {"1", "true", "yes", "si", "sí"}
+    normalized = raw.strip().lower()
+    if normalized in {"1", "true", "yes", "on", "si", "sí"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    return default
 
 
 class Settings:
@@ -106,6 +112,8 @@ class Settings:
         self.ai_top_p: float = _get_float("AI_TOP_P", 0.95)
         self.ai_max_tokens: int = _get_int("AI_MAX_TOKENS", 1000)
         self.ai_enable_thinking: bool = _get_bool("AI_ENABLE_THINKING", False)
+        self.conversation_max_turns: int = _get_int("CONVERSATION_MAX_TURNS", 6)
+        self.retrieval_history_chars: int = _get_int("RETRIEVAL_HISTORY_CHARS", 1000)
 
         self.giana_app_name: str = _get("GIANA_APP_NAME", default="GIANA") or "GIANA"
         self.giana_app_url: str | None = _get("GIANA_APP_URL")

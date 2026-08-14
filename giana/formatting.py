@@ -51,7 +51,7 @@ def format_context(documents: list[dict]) -> str:
     return "\n\n".join(bloques)
 
 
-def build_user_prompt(question: str, context: str) -> str:
+def build_user_prompt(question: str, context: str, response_mode: str = "text") -> str:
     """
     Construye el mensaje de usuario que recibe el modelo.
 
@@ -69,6 +69,13 @@ def build_user_prompt(question: str, context: str) -> str:
     """
     pregunta = (question or "").strip()
 
+    voice_instruction = (
+        "\n\nLa respuesta se escuchará por voz: respondé de forma conversacional "
+        "y concisa, normalmente en 2 a 5 frases, salvo que haga falta ampliar."
+        if response_mode == "voice"
+        else ""
+    )
+
     if context.strip():
         return (
             "<contexto>\n"
@@ -80,6 +87,7 @@ def build_user_prompt(question: str, context: str) -> str:
             "Respondé de forma natural y conversacional, como una guía local, "
             "apoyándote en esa información. Si algún detalle puntual no aparece, "
             "decilo con naturalidad y ayudá con lo que sí sabés."
+            f"{voice_instruction}"
         )
 
     return (
@@ -90,4 +98,5 @@ def build_user_prompt(question: str, context: str) -> str:
         "o charla casual, conversá con naturalidad y ofrecé tu ayuda para planear "
         "el viaje. Si te piden un dato concreto que no tenés, admitilo con "
         "honestidad sin inventar y proponé cómo podés ayudar."
+        f"{voice_instruction}"
     )

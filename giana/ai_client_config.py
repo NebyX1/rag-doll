@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from functools import lru_cache
 from typing import Any, Iterator
 from urllib.parse import quote
@@ -13,6 +14,7 @@ from giana.config import settings
 
 REQUEST_TIMEOUT = 120
 METADATA_TIMEOUT = 10
+logger = logging.getLogger(__name__)
 
 
 class AIClientError(Exception):
@@ -53,35 +55,54 @@ def _build_headers() -> dict[str, str]:
 
 
 def _build_payload(
-    system_prompt: str,
-    user_prompt: str,
+    messages: list[dict[str, str]],
     stream: bool,
     model: str | None = None,
 ) -> dict[str, Any]:
     """Construye el cuerpo OpenAI Chat Completions para Featherless."""
-    if not isinstance(system_prompt, str) or not system_prompt.strip():
-        raise AIClientError("El prompt del sistema debe contener texto.")
-    if not isinstance(user_prompt, str) or not user_prompt.strip():
-        raise AIClientError("El prompt del usuario debe contener texto.")
+    if not messages or any(
+        msg.get("role") not in {"system", "user", "assistant"}
+        or not isinstance(msg.get("content"), str)
+        or not msg["content"].strip()
+        for msg in messages
+    ):
+        raise AIClientError("La conversación contiene mensajes inválidos o vacíos.")
 
     payload = {
         "model": _configured_model(model),
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
+        "messages": messages,
         "temperature": settings.ai_temperature,
         "top_p": settings.ai_top_p,
         "max_tokens": settings.ai_max_tokens,
         "stream": stream,
     }
-    # Este flag pertenece al chat template de Nemotron. Gemma 4 E2B-it es un
-    # modelo no razonador: enviarle kwargs de thinking es innecesario y puede
-    # causar incompatibilidades con proveedores OpenAI-compatible.
-    selected_model = payload["model"].lower()
-    if "nemotron" in selected_model and hasattr(settings, "ai_enable_thinking"):
-        payload["chat_template_kwargs"] = {"enable_thinking": bool(settings.ai_enable_thinking)}
+    # Solo enviar chat_template_kwargs cuando el modelo lo soporta (ej: Nemotron
+    # con enable_thinking). Qwen2.5-3B-Instruct NO usa thinking: no enviarle
+    # kwargs de razonamiento evita overhead y comportamientos inesperados.
+    model_id = payload["model"].lower()
+    if settings.ai_enable_thinking is not None and any(
+        keyword in model_id for keyword in ("nemotron", "gemma-4", "qwen3-")
+    ):
+        payload["chat_template_kwargs"] = {
+            "enable_thinking": settings.ai_enable_thinking
+        }
     return payload
+
+
+def _log_request(messages: list[dict[str, str]], stream: bool, rag_context_chars: int) -> None:
+    model_id = _configured_model().lower()
+    reasoning_mode = "not_applicable"
+    if any(keyword in model_id for keyword in ("nemotron", "gemma-4", "qwen3-")):
+        reasoning_mode = str(settings.ai_enable_thinking).lower()
+    logger.info(
+        "[LLM] model=%s reasoning_mode=%s history_messages=%d rag_context_chars=%d max_tokens=%d stream=%s",
+        _configured_model(),
+        reasoning_mode,
+        max(0, len(messages) - 2),
+        rag_context_chars,
+        settings.ai_max_tokens,
+        stream,
+    )
 
 
 def _response_error(response: requests.Response) -> AIClientError:
@@ -130,16 +151,17 @@ def _extract_answer(data: dict[str, Any]) -> str:
 
 
 def generate_answer(
-    system_prompt: str,
-    user_prompt: str,
+    messages: list[dict[str, str]],
     model: str | None = None,
+    rag_context_chars: int = 0,
 ) -> str:
     """Genera una respuesta completa con el modelo configurado o indicado."""
+    _log_request(messages, False, rag_context_chars)
     try:
         response = requests.post(
             _build_chat_url(),
             headers=_build_headers(),
-            json=_build_payload(system_prompt, user_prompt, stream=False, model=model),
+            json=_build_payload(messages, stream=False, model=model),
             timeout=REQUEST_TIMEOUT,
         )
     except requests.RequestException as exc:
@@ -149,7 +171,18 @@ def generate_answer(
 
     if response.status_code != 200:
         raise _response_error(response)
-    return _extract_answer(_parse_json_response(response))
+    data = _parse_json_response(response)
+    choices = data.get("choices", [])
+    message = choices[0].get("message", {}) if choices else {}
+    reasoning = message.get("reasoning_content") or message.get("reasoning") or ""
+    answer = _extract_answer(data)
+    logger.info(
+        "[LLM] reasoning_content_present=%s reasoning_chars=%d content_chars=%d",
+        bool(reasoning),
+        len(reasoning) if isinstance(reasoning, str) else 0,
+        len(answer),
+    )
+    return answer
 
 
 def _parse_stream_event(line: str) -> tuple[dict[str, Any] | None, bool]:
@@ -190,16 +223,19 @@ def _extract_stream_content(event: dict[str, Any]) -> str:
 
 
 def generate_answer_stream(
-    system_prompt: str,
-    user_prompt: str,
+    messages: list[dict[str, str]],
     model: str | None = None,
+    rag_context_chars: int = 0,
 ) -> Iterator[str]:
     """Entrega los fragmentos de texto de la respuesta SSE a medida que llegan."""
+    _log_request(messages, True, rag_context_chars)
+    reasoning_chars = 0
+    content_chars = 0
     try:
         with requests.post(
             _build_chat_url(),
             headers=_build_headers(),
-            json=_build_payload(system_prompt, user_prompt, stream=True, model=model),
+            json=_build_payload(messages, stream=True, model=model),
             timeout=REQUEST_TIMEOUT,
             stream=True,
         ) as response:
@@ -223,13 +259,26 @@ def generate_answer_stream(
                     break
                 if event is None:
                     continue
+                choices = event.get("choices", [])
+                delta = choices[0].get("delta", {}) if choices else {}
+                reasoning = delta.get("reasoning_content") or delta.get("reasoning") or ""
+                if isinstance(reasoning, str):
+                    reasoning_chars += len(reasoning)
                 chunk = _extract_stream_content(event)
                 if chunk:
+                    content_chars += len(chunk)
                     yield chunk
     except requests.RequestException as exc:
         raise AIClientError(
             f"No se pudo conectar con el proveedor de IA ({type(exc).__name__})."
         ) from exc
+    finally:
+        logger.info(
+            "[LLM] reasoning_content_present=%s reasoning_chars=%d content_chars=%d",
+            reasoning_chars > 0,
+            reasoning_chars,
+            content_chars,
+        )
 
 
 def _model_url(model: str) -> str:

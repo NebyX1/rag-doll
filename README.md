@@ -16,7 +16,7 @@ Qwen3-Embedding 0.6B           (GPU LOCAL · embeddings 1024 dim)
     ↓ vector
 Qdrant local                  (búsqueda semántica)
     ↓ contexto RAG
-Gemma 4 E2B-it                 (FEATHERLESS AI · LLM cloud)
+Qwen2.5-3B-Instruct             (FEATHERLESS AI · LLM cloud)
     ↓ respuesta textual
 Kokoro-82M                     (GPU LOCAL · TTS español)
     ↓ audio WAV
@@ -28,7 +28,7 @@ REPRODUCTOR (navegador)
 | STT | NVIDIA Parakeet TDT 0.6B v3 (`nvidia/parakeet-tdt-0.6b-v3`) | GPU local (fp16) |
 | Embeddings | Qwen3-Embedding 0.6B (`Qwen/Qwen3-Embedding-0.6B`) | GPU local (fp16, 1024 dim) |
 | Base vectorial | Qdrant | Local (`http://localhost:6333`) |
-| LLM | Gemma 4 E2B-it (`google/gemma-4-E2B-it`) | Featherless AI (cloud) |
+| LLM | Qwen2.5-3B-Instruct (`Qwen/Qwen2.5-3B-Instruct`) | Featherless AI (cloud) |
 | TTS | Kokoro-82M (`hexgrad/Kokoro-82M`, voz `ef_dora`) | GPU local |
 | UI | Streamlit (voice-first) | Local |
 | Orquestación | LangGraph | Local |
@@ -95,8 +95,8 @@ QDRANT_COLLECTION=giana_qwen3_1024
 
 # LLM (cloud)
 FEATHERLESS_API_KEY=rc_...
-FEATHERLESS_MODEL_BASE=google/gemma-4-E2B-it
-AI_ENABLE_THINKING=false         # sin efecto en Gemma; reservado para Nemotron
+FEATHERLESS_MODEL_BASE=Qwen/Qwen2.5-3B-Instruct
+AI_ENABLE_THINKING=false         # sin efecto en Qwen2.5; reservado para Nemotron/Gemma4
 
 # TTS
 TTS_MODEL=hexgrad/Kokoro-82M
@@ -138,7 +138,7 @@ giana/
 ├── qdrant_store.py      # Qdrant local
 ├── retriever.py         # RAG (embedding + Qdrant)
 ├── graph.py             # LangGraph (normalize → fixed → retrieve → generate)
-├── ai_client_config.py  # Gemma vía Featherless (streaming SSE)
+├── ai_client_config.py  # Qwen2.5 vía Featherless (streaming SSE)
 ├── tts_local.py         # Kokoro TTS (GPU)
 ├── voice_pipeline.py   # orquestador completo con métricas
 ├── prompts.py          # personalidad de GIANA
